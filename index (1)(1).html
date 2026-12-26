@@ -1,0 +1,3828 @@
+<!DOCTYPE html>
+<html lang="gl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="Control persoal de gastos semanais, garaxe, extras e aforro neto mensual sincronizado con Google Drive.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Gastos">
+<meta name="theme-color" content="#1d4ed8">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231d4ed8'/%3E%3Crect x='14' y='16' width='36' height='34' rx='6' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Cpath d='M23 12v8M41 12v8M14 27h36' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='36' r='2.5' fill='%23fff'/%3E%3Ccircle cx='32' cy='36' r='2.5' fill='%23fff'/%3E%3Ccircle cx='40' cy='36' r='2.5' fill='%23fff'/%3E%3Ccircle cx='24' cy='43' r='2.5' fill='%23fff'/%3E%3Ccircle cx='32' cy='43' r='2.5' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%231d4ed8'/%3E%3Crect x='40' y='46' width='100' height='94' rx='16' fill='none' stroke='%23fff' stroke-width='10'/%3E%3Cpath d='M65 34v22M115 34v22M40 76h100' stroke='%23fff' stroke-width='10' stroke-linecap='round'/%3E%3Ccircle cx='68' cy='102' r='6' fill='%23fff'/%3E%3Ccircle cx='90' cy='102' r='6' fill='%23fff'/%3E%3Ccircle cx='112' cy='102' r='6' fill='%23fff'/%3E%3Ccircle cx='68' cy='122' r='6' fill='%23fff'/%3E%3Ccircle cx='90' cy='122' r='6' fill='%23fff'/%3E%3C/svg%3E">
+<title>Gastos Persoais</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════════════════════════════
+   DESIGN SYSTEM — ARCTIC SLATE & COBALT
+   ══════════════════════════════════════════════════════════════════ */
+:root{
+  --bg:#f2f5f9;
+  --bg-elev:#f8fafd;
+  --surf:#ffffff;
+  --card:#ffffff;
+  --card2:#edf1f7;
+  --brd:#dfe5ef;
+  --brd-strong:#c6d0e1;
+  --text:#101828;
+  --text2:#526077;
+  --text3:#7b889e;
+  --acc:#1d4ed8;
+  --acc-hover:#1e40af;
+  --acc-soft:#eef4ff;
+  --acc-brd:#c5d8ff;
+  --green:#059669;
+  --green-soft:#ecfdf5;
+  --green-brd:#a7f3d0;
+  --amber:#b45309;
+  --amber-soft:#fffbeb;
+  --amber-brd:#fde68a;
+  --red:#dc2626;
+  --red-soft:#fef2f2;
+  --red-brd:#fecaca;
+  --shadow-xs:0 1px 2px rgba(16,24,40,.05);
+  --shadow-sm:0 2px 8px rgba(16,24,40,.06), 0 1px 2px rgba(16,24,40,.04);
+  --shadow-md:0 10px 30px rgba(16,24,40,.12), 0 2px 8px rgba(16,24,40,.06);
+  --radius:16px;
+  --radius-sm:11px;
+  --font:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sidebar-w:248px;
+  --bottomnav-h:66px;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font);
+  min-height:100vh;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+button,input,select,textarea{font-family:inherit;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:2px solid var(--acc);
+  outline-offset:2px;
+}
+
+/* ── APP SHELL ── */
+.app-shell{min-height:100vh;display:flex;flex-direction:column}
+
+/* Sidebar (desktop) */
+.sidebar{
+  display:none;
+  position:fixed;inset:0 auto 0 0;width:var(--sidebar-w);
+  background:var(--surf);border-right:1px solid var(--brd);
+  padding:20px 14px 16px;flex-direction:column;gap:18px;z-index:100;
+}
+.brand{display:flex;align-items:center;gap:11px;padding:2px 6px}
+.brand-mark{
+  width:38px;height:38px;border-radius:11px;background:var(--acc);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  box-shadow:0 4px 12px rgba(29,78,216,.24);
+}
+.brand-mark svg{width:20px;height:20px;stroke:#fff;fill:none}
+.brand-name{font-size:15px;font-weight:800;letter-spacing:-.02em;color:var(--text);line-height:1.15}
+.brand-sub{font-size:11px;color:var(--text3);font-weight:500;margin-top:1px}
+.sb-add{
+  width:100%;display:flex;align-items:center;justify-content:center;gap:8px;
+  padding:11px 14px;border-radius:11px;border:none;background:var(--acc);color:#fff;
+  font-size:13.5px;font-weight:700;cursor:pointer;
+  box-shadow:0 4px 12px rgba(29,78,216,.22);
+  transition:background .15s,transform .1s,box-shadow .15s;
+}
+.sb-add:hover{background:var(--acc-hover)}
+.sb-add:active{transform:scale(.98)}
+.sb-nav{display:flex;flex-direction:column;gap:3px;flex:1}
+.snb{
+  width:100%;display:flex;align-items:center;gap:11px;
+  padding:10px 12px;border-radius:10px;border:none;background:transparent;
+  color:var(--text2);font-size:13.5px;font-weight:600;cursor:pointer;text-align:left;
+  transition:background .15s,color .15s;
+}
+.snb svg{width:18px;height:18px;flex-shrink:0;opacity:.85}
+.snb:hover{background:var(--card2);color:var(--text)}
+.snb.active{background:var(--acc-soft);color:var(--acc)}
+.snb.active svg{opacity:1}
+.sb-sync{
+  border:1px solid var(--brd);border-radius:12px;padding:11px 12px;
+  background:var(--bg-elev);cursor:pointer;text-align:left;width:100%;
+  transition:border-color .15s,background .15s;
+}
+.sb-sync:hover{border-color:var(--brd-strong);background:var(--surf)}
+.sb-sync-top{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:var(--text)}
+.sb-sync-sub{font-size:11px;color:var(--text2);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Top header */
+.main-area{flex:1;display:flex;flex-direction:column;min-width:0}
+.hdr{
+  position:sticky;top:0;z-index:80;
+  background:rgba(255,255,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--brd);
+  padding:11px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.hdr-left{min-width:0}
+.hdr-title{font-size:19px;font-weight:800;letter-spacing:-.025em;color:var(--text);line-height:1.15}
+.hdr-sub{font-size:11.5px;color:var(--text2);font-weight:500;margin-top:2px}
+.hdr-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.sync-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:6px 10px;border-radius:999px;border:1px solid var(--brd);
+  background:var(--surf);color:var(--text2);font-size:11.5px;font-weight:600;
+  cursor:pointer;transition:all .15s;white-space:nowrap;max-width:165px;
+}
+.sync-pill:hover{border-color:var(--brd-strong)}
+.sync-pill .sync-text{overflow:hidden;text-overflow:ellipsis}
+.sync-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;background:var(--text3)}
+.sync-ok .sync-dot{background:var(--green)}
+.sync-ok{color:var(--green);border-color:var(--green-brd);background:var(--green-soft)}
+.sync-pending .sync-dot{background:var(--amber)}
+.sync-pending{color:var(--amber);border-color:var(--amber-brd);background:var(--amber-soft)}
+.sync-err .sync-dot{background:var(--red)}
+.sync-err{color:var(--red);border-color:var(--red-brd);background:var(--red-soft)}
+.sync-busy .sync-dot{
+  background:transparent;border:2px solid var(--acc-brd);border-top-color:var(--acc);
+  width:10px;height:10px;animation:spin .7s linear infinite;
+}
+.sync-busy{color:var(--acc);border-color:var(--acc-brd);background:var(--acc-soft)}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.hdr-add-btn{
+  width:36px;height:36px;border-radius:10px;border:none;
+  background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;box-shadow:0 3px 10px rgba(29,78,216,.24);
+  transition:background .15s,transform .1s;
+}
+.hdr-add-btn:hover{background:var(--acc-hover)}
+.hdr-add-btn:active{transform:scale(.95)}
+.hdr-add-btn svg{width:19px;height:19px}
+
+/* Banners */
+.banner{
+  margin:12px 14px 0;padding:11px 14px;border-radius:12px;border:1px solid;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  font-size:12.5px;line-height:1.4;
+}
+.banner-amber{background:var(--amber-soft);border-color:var(--amber-brd);color:#78350f}
+.banner-red{background:var(--red-soft);border-color:var(--red-brd);color:#991b1b}
+.banner-blue{background:var(--acc-soft);border-color:var(--acc-brd);color:#1e3a8a}
+.banner strong{font-weight:700}
+.banner-btn{
+  padding:6px 11px;border-radius:8px;border:1px solid currentColor;
+  background:rgba(255,255,255,.7);font-size:12px;font-weight:700;cursor:pointer;
+  white-space:nowrap;transition:background .15s;
+}
+.banner-btn:hover{background:#fff}
+
+/* Content container */
+.content{
+  width:100%;max-width:980px;margin:0 auto;
+  padding:14px 14px calc(var(--bottomnav-h) + env(safe-area-inset-bottom) + 22px);
+}
+.scr{display:none}
+.scr.active{display:block;animation:fadeUp .18s ease}
+@keyframes fadeUp{from{opacity:.6;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+/* Bottom nav (mobile) */
+.bottom-nav{
+  position:fixed;left:0;right:0;bottom:0;z-index:90;
+  background:rgba(255,255,255,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-top:1px solid var(--brd);
+  display:grid;grid-template-columns:repeat(5,1fr);
+  padding:6px 4px calc(6px + env(safe-area-inset-bottom));
+  box-shadow:0 -2px 14px rgba(16,24,40,.06);
+}
+.bnb{
+  border:none;background:transparent;color:var(--text3);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  padding:5px 2px;border-radius:10px;cursor:pointer;font-size:10.5px;font-weight:600;
+  transition:color .15s,background .15s;
+}
+.bnb svg{width:20px;height:20px}
+.bnb.active{color:var(--acc)}
+.bnb.active svg{stroke-width:2.3}
+
+/* Desktop breakpoint */
+@media (min-width:860px){
+  .sidebar{display:flex}
+  .main-area{margin-left:var(--sidebar-w)}
+  .bottom-nav{display:none}
+  .hdr{padding:16px 28px}
+  .hdr-title{font-size:22px}
+  .hdr-add-btn{display:none}
+  .hdr .sync-pill{display:none}
+  .banner{margin:16px 28px 0}
+  .content{padding:20px 28px 40px}
+  .grid-resumo{display:grid;grid-template-columns:1.15fr 1fr;gap:14px;align-items:start}
+  .grid-mes{display:grid;grid-template-columns:1.15fr 1fr;gap:14px;align-items:start}
+  .grid-cfg{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+  .span-2{grid-column:1 / -1}
+}
+
+/* ── CARDS & SURFACES ── */
+.card{
+  background:var(--card);border:1px solid var(--brd);border-radius:var(--radius);
+  padding:16px;margin-bottom:13px;box-shadow:var(--shadow-sm);
+}
+.hero-card{
+  background:linear-gradient(135deg,#1d4ed8 0%,#1e3a8a 100%);
+  color:#fff;border:none;border-radius:var(--radius);
+  padding:20px;margin-bottom:13px;
+  box-shadow:0 10px 26px rgba(29,78,216,.24);
+  position:relative;overflow:hidden;
+}
+.hero-card::after{
+  content:'';position:absolute;right:-40px;top:-40px;width:150px;height:150px;
+  border-radius:50%;background:rgba(255,255,255,.08);pointer-events:none;
+}
+.hero-lbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:rgba(255,255,255,.78)}
+.hero-val{
+  font-family:var(--mono);font-size:34px;font-weight:700;letter-spacing:-.03em;
+  line-height:1.1;margin-top:6px;font-variant-numeric:tabular-nums;
+}
+.hero-sub{font-size:12.5px;color:rgba(255,255,255,.84);margin-top:8px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.hero-pill{
+  display:inline-flex;align-items:center;gap:4px;
+  background:rgba(255,255,255,.16);color:#fff;border-radius:999px;
+  padding:3px 9px;font-size:11px;font-weight:600;
+}
+
+.card-hdr{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  margin-bottom:12px;flex-wrap:wrap;
+}
+.card-title{
+  font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.075em;
+  color:var(--text2);
+}
+.btn-xs{
+  background:var(--acc-soft);border:1px solid var(--acc-brd);border-radius:8px;
+  color:var(--acc);padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer;
+  transition:background .15s,border-color .15s;white-space:nowrap;
+}
+.btn-xs:hover{background:#dfeaff}
+.btn-xs.ghost{background:var(--card2);border-color:var(--brd);color:var(--text2)}
+.btn-xs.ghost:hover{color:var(--text);border-color:var(--brd-strong)}
+.btn-xs.danger{background:var(--red-soft);border-color:var(--red-brd);color:var(--red)}
+.btn-xs.danger:hover{background:#fee2e2}
+
+/* Amounts */
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.amt-lg{font-family:var(--mono);font-size:22px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.amt-md{font-family:var(--mono);font-size:16px;font-weight:700;letter-spacing:-.015em;font-variant-numeric:tabular-nums}
+.amt-sm{font-family:var(--mono);font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.amt-xs{font-family:var(--mono);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.pos{color:var(--green)}.amber{color:var(--amber)}.neg{color:var(--red)}.blue{color:var(--acc)}.mut{color:var(--text2)}.mut2{color:var(--text3)}
+
+/* KPI 2-col grid */
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:13px}
+.scard{
+  background:var(--card);border:1px solid var(--brd);border-radius:14px;
+  padding:14px;box-shadow:var(--shadow-xs);cursor:pointer;text-align:left;width:100%;
+  transition:border-color .15s,transform .1s,box-shadow .15s;
+}
+.scard:hover{border-color:var(--brd-strong);box-shadow:var(--shadow-sm)}
+.scard:active{transform:scale(.99)}
+.slbl{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text3)}
+.sval{font-family:var(--mono);font-size:20px;font-weight:700;margin-top:5px;line-height:1.15;font-variant-numeric:tabular-nums}
+.ssub{font-size:11px;color:var(--text2);margin-top:4px}
+
+/* Badges / pills */
+.badge{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:700;
+  border:1px solid transparent;white-space:nowrap;
+}
+.badge-green{background:var(--green-soft);color:var(--green);border-color:var(--green-brd)}
+.badge-amber{background:var(--amber-soft);color:var(--amber);border-color:var(--amber-brd)}
+.badge-red{background:var(--red-soft);color:var(--red);border-color:var(--red-brd)}
+.badge-blue{background:var(--acc-soft);color:var(--acc);border-color:var(--acc-brd)}
+.badge-gray{background:var(--card2);color:var(--text2);border-color:var(--brd)}
+
+/* Progress */
+.prog-wrap{height:7px;background:var(--card2);border-radius:999px;overflow:hidden;margin:10px 0 6px}
+.prog-fill{height:100%;border-radius:999px;transition:width .35s ease}
+.prog-ok{background:var(--green)}.prog-warn{background:var(--amber)}.prog-over{background:var(--red)}
+
+/* Segmented control */
+.seg{display:inline-flex;background:var(--card2);padding:3px;border-radius:9px;border:1px solid var(--brd);gap:2px}
+.seg-btn{
+  border:none;background:transparent;color:var(--text2);
+  padding:4px 10px;border-radius:6px;font-size:11.5px;font-weight:700;cursor:pointer;
+  transition:all .15s;
+}
+.seg-btn.active{background:var(--surf);color:var(--text);box-shadow:var(--shadow-xs)}
+
+/* List items */
+.list-item{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 6px;margin:0 -6px;border-radius:9px;
+  border-bottom:1px solid var(--brd);transition:background .12s;
+}
+.list-item:last-child{border-bottom:none}
+.list-item.clickable{cursor:pointer}
+.list-item.clickable:hover{background:var(--bg-elev)}
+.list-info{flex:1;min-width:0}
+.list-name{font-size:13.5px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list-sub{font-size:11px;color:var(--text3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list-amt{font-family:var(--mono);font-size:13.5px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.icon-del{
+  width:30px;height:30px;border-radius:8px;border:1px solid transparent;
+  background:transparent;color:var(--text3);cursor:pointer;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  transition:color .15s,background .15s,border-color .15s;
+}
+.icon-del:hover{color:var(--red);background:var(--red-soft);border-color:var(--red-brd)}
+.icon-del svg{width:15px;height:15px}
+
+/* Buttons */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:11px 16px;border-radius:11px;border:1px solid transparent;
+  font-size:13.5px;font-weight:700;cursor:pointer;width:100%;
+  transition:background .15s,transform .1s,border-color .15s,opacity .15s;
+}
+.btn:active{transform:scale(.99)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn-pri{background:var(--acc);color:#fff}
+.btn-pri:hover:not(:disabled){background:var(--acc-hover)}
+.btn-green{background:var(--green);color:#fff}
+.btn-green:hover:not(:disabled){background:#047857}
+.btn-sec{background:var(--card2);color:var(--text);border-color:var(--brd)}
+.btn-sec:hover:not(:disabled){background:#e3e9f3;border-color:var(--brd-strong)}
+.btn-danger{background:var(--red-soft);color:var(--red);border-color:var(--red-brd)}
+.btn-danger:hover:not(:disabled){background:#fee2e2}
+.btn-link{background:none;border:none;color:var(--text2);font-size:12.5px;font-weight:600;cursor:pointer;padding:6px 8px;text-decoration:underline}
+.btn-link:hover{color:var(--acc)}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap}
+.btn-row .btn{flex:1;min-width:120px}
+
+/* Period navigator */
+.pnav{display:flex;align-items:center;gap:8px;margin-bottom:13px}
+.pnav-btn{
+  width:40px;height:40px;border-radius:11px;border:1px solid var(--brd);
+  background:var(--surf);color:var(--text);font-size:20px;font-weight:600;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  box-shadow:var(--shadow-xs);transition:background .15s,border-color .15s;flex-shrink:0;
+}
+.pnav-btn:hover:not(:disabled){background:var(--card2);border-color:var(--brd-strong)}
+.pnav-btn:disabled{opacity:.3;cursor:default}
+.pnav-center{
+  flex:1;text-align:center;min-width:0;cursor:pointer;
+  padding:6px 10px;border-radius:11px;transition:background .15s;
+}
+.pnav-center:hover{background:rgba(255,255,255,.7)}
+.pnav-label{font-size:15.5px;font-weight:800;letter-spacing:-.02em;color:var(--text)}
+.pnav-sub{font-size:11px;color:var(--text2);margin-top:1px}
+
+/* Summary breakdown box */
+.est-card{border-radius:var(--radius);padding:16px;margin-bottom:13px;border:1px solid var(--brd);background:var(--surf);box-shadow:var(--shadow-sm)}
+.est-ok{border-color:var(--green-brd);background:linear-gradient(180deg,#f5fff9 0%,#fff 100%)}
+.est-bad{border-color:var(--red-brd);background:linear-gradient(180deg,#fff7f7 0%,#fff 100%)}
+.est-warn{border-color:var(--amber-brd);background:linear-gradient(180deg,#fffdf4 0%,#fff 100%)}
+.sumrow{display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:13px}
+.sumrow.total{border-top:1px solid var(--brd);margin-top:6px;padding-top:9px;font-weight:700;font-size:14px}
+
+/* Week accordions */
+.week-block{
+  border:1px solid var(--brd);border-radius:13px;margin-bottom:9px;
+  overflow:hidden;background:var(--surf);box-shadow:var(--shadow-xs);
+}
+.week-block.current{border-color:var(--acc-brd)}
+.week-hdr{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding:12px 13px;cursor:pointer;user-select:none;transition:background .12s;
+}
+.week-hdr:hover{background:var(--bg-elev)}
+.week-title-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.week-name{font-size:13.5px;font-weight:700;color:var(--text)}
+.week-meta{font-size:11px;color:var(--text2);margin-top:2px}
+.week-right{display:flex;align-items:center;gap:9px;flex-shrink:0}
+.week-chev{width:17px;height:17px;color:var(--text3);transition:transform .2s}
+.week-chev.open{transform:rotate(90deg);color:var(--acc)}
+.week-prog{height:3px;background:var(--card2)}
+.week-prog > div{height:100%;transition:width .3s}
+.week-detail{display:none;border-top:1px solid var(--brd);padding:12px 13px;background:var(--bg-elev)}
+.week-detail.open{display:block}
+.wsec-label{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);margin:12px 0 6px}
+.wsec-label:first-child{margin-top:0}
+.add-row{display:flex;gap:6px;align-items:center}
+.add-inp{
+  background:var(--surf);border:1.5px solid var(--brd);border-radius:9px;
+  padding:9px 10px;font-size:13.5px;outline:none;transition:border-color .15s;min-width:0;
+}
+.add-inp:focus{border-color:var(--acc)}
+.add-inp-note{flex:1}
+.add-inp-amt{width:84px;font-family:var(--mono)}
+.add-btn{
+  background:var(--acc);border:none;border-radius:9px;color:#fff;
+  padding:9px 13px;font-size:14px;font-weight:700;cursor:pointer;flex-shrink:0;
+  transition:background .15s;
+}
+.add-btn:hover{background:var(--acc-hover)}
+
+/* Forms */
+.fg{margin-bottom:12px}
+.fl{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.065em;color:var(--text2);margin-bottom:5px}
+.fi,.fs{
+  width:100%;background:var(--bg-elev);border:1.5px solid var(--brd);border-radius:10px;
+  padding:11px 12px;color:var(--text);font-size:15px;outline:none;
+  transition:border-color .15s,background .15s;
+}
+.fi:focus,.fs:focus{border-color:var(--acc);background:var(--surf)}
+.fi.mono{font-family:var(--mono);font-size:14px}
+textarea.fi{font-family:var(--mono);font-size:12px;line-height:1.45;resize:vertical}
+.fgrid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fhelp{font-size:11.5px;color:var(--text3);margin-top:4px;line-height:1.4}
+
+/* Chips */
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{
+  padding:7px 13px;border-radius:999px;border:1.5px solid var(--brd);
+  background:var(--card2);color:var(--text2);font-size:12.5px;font-weight:600;
+  cursor:pointer;transition:all .15s;white-space:nowrap;
+}
+.chip:hover{border-color:var(--brd-strong);color:var(--text)}
+.chip.sel{border-color:var(--acc);background:var(--acc-soft);color:var(--acc)}
+
+/* Chart */
+.chart-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;position:relative}
+.chart-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--text2);margin-top:8px}
+.legend-dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:middle}
+.chart-tip{
+  position:absolute;pointer-events:none;background:#101828;color:#fff;
+  padding:6px 10px;border-radius:8px;font-size:11.5px;line-height:1.35;
+  box-shadow:var(--shadow-md);opacity:0;transition:opacity .12s;z-index:20;white-space:nowrap;
+}
+.chart-tip.show{opacity:1}
+
+/* History rows */
+.hrow{border-bottom:1px solid var(--brd);padding:12px 0}
+.hrow:last-child{border-bottom:none}
+.hrow-hdr{display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer;padding:2px 4px;margin:0 -4px;border-radius:9px}
+.hrow-hdr:hover{background:var(--bg-elev)}
+.hrow-det{display:none;margin-top:10px;padding:12px;border-radius:11px;background:var(--bg-elev);border:1px solid var(--brd)}
+.hrow-det.open{display:block}
+.search-box{position:relative;margin-bottom:12px}
+.search-box svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--text3);pointer-events:none}
+.search-box input{padding-left:35px}
+
+/* Settings rows */
+.srow{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding:12px 4px;margin:0 -4px;border-radius:9px;border-bottom:1px solid var(--brd);
+}
+.srow:last-child{border-bottom:none}
+.srow.clickable{cursor:pointer}
+.srow.clickable:hover{background:var(--bg-elev)}
+.srow-lbl{font-size:13.5px;font-weight:600;color:var(--text)}
+.srow-sub{font-size:11.5px;color:var(--text2);margin-top:2px}
+.srow-val{font-family:var(--mono);font-size:13.5px;font-weight:700;color:var(--acc);white-space:nowrap}
+
+/* Info boxes */
+.info-box{
+  background:var(--acc-soft);border:1px solid var(--acc-brd);border-radius:11px;
+  padding:12px 13px;font-size:12.5px;color:#1e3a8a;line-height:1.5;margin-bottom:12px;
+}
+.warn-box{
+  background:var(--amber-soft);border:1px solid var(--amber-brd);border-radius:11px;
+  padding:12px 13px;font-size:12.5px;color:#78350f;line-height:1.5;margin-bottom:12px;
+}
+
+/* Setup steps */
+.step{display:flex;gap:11px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--brd)}
+.step:last-child{border-bottom:none}
+.step-num{
+  width:24px;height:24px;border-radius:50%;background:var(--acc);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0;margin-top:1px;
+}
+.step-body{flex:1;min-width:0;font-size:13px;line-height:1.5;color:var(--text2)}
+.step-body strong{color:var(--text)}
+.code-snippet{
+  background:#0f172a;color:#e2e8f0;font-family:var(--mono);font-size:11px;line-height:1.5;
+  padding:11px;border-radius:10px;overflow:auto;max-height:160px;margin-top:8px;white-space:pre;
+}
+
+/* Fullscreen gate (Drive setup / initial loading) */
+.gate{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  padding:20px 14px;background:var(--bg);
+}
+.gate-card{
+  width:100%;max-width:620px;background:var(--surf);border:1px solid var(--brd);
+  border-radius:20px;padding:26px 22px;box-shadow:var(--shadow-md);
+}
+.gate-hero{display:flex;align-items:center;gap:13px;margin-bottom:16px}
+.gate-mark{
+  width:48px;height:48px;border-radius:14px;background:var(--acc);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  box-shadow:0 8px 20px rgba(29,78,216,.24);
+}
+.gate-mark svg{width:25px;height:25px;stroke:#fff;fill:none}
+.gate-title{font-size:22px;font-weight:800;letter-spacing:-.025em;color:var(--text);line-height:1.15}
+.gate-sub{font-size:13px;color:var(--text2);margin-top:3px;line-height:1.45}
+.spinner{
+  width:28px;height:28px;border:3px solid var(--acc-brd);border-top-color:var(--acc);
+  border-radius:50%;animation:spin .75s linear infinite;margin:0 auto 12px;
+}
+
+/* Empty states */
+.empty{text-align:center;padding:22px 14px;color:var(--text3);font-size:13px;line-height:1.5}
+.empty strong{display:block;color:var(--text2);margin-bottom:4px;font-size:13.5px}
+
+/* Modals */
+.overlay{
+  position:fixed;inset:0;background:rgba(16,24,40,.46);backdrop-filter:blur(2px);
+  z-index:250;display:flex;align-items:flex-end;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .18s;
+}
+.overlay.open{opacity:1;pointer-events:all}
+.modal{
+  background:var(--surf);width:100%;max-width:500px;
+  border-radius:22px 22px 0 0;padding:14px 18px calc(22px + env(safe-area-inset-bottom));
+  border-top:1px solid var(--brd);max-height:92vh;overflow-y:auto;
+  transform:translateY(26px);transition:transform .22s ease;
+  box-shadow:var(--shadow-md);
+}
+.overlay.open .modal{transform:translateY(0)}
+@media (min-width:640px){
+  .overlay{align-items:center;padding:16px}
+  .modal{border-radius:20px;border:1px solid var(--brd);padding:20px 22px}
+}
+.modal-handle{width:38px;height:4px;background:var(--brd-strong);border-radius:2px;margin:0 auto 12px}
+@media (min-width:640px){.modal-handle{display:none}}
+.modal-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.modal-title{font-size:17px;font-weight:800;letter-spacing:-.02em;color:var(--text)}
+.modal-close{
+  width:32px;height:32px;border-radius:8px;border:1px solid var(--brd);
+  background:var(--card2);color:var(--text2);cursor:pointer;font-size:16px;
+  display:flex;align-items:center;justify-content:center;
+}
+.modal-close:hover{color:var(--text);background:#e3e9f3}
+
+/* Toast with Undo */
+.toast-wrap{
+  position:fixed;left:50%;bottom:calc(var(--bottomnav-h) + env(safe-area-inset-bottom) + 14px);
+  transform:translateX(-50%);z-index:400;display:flex;flex-direction:column;gap:8px;
+  pointer-events:none;width:max-content;max-width:calc(100vw - 28px);
+}
+@media (min-width:860px){
+  .toast-wrap{bottom:24px}
+}
+.toast{
+  background:#101828;color:#fff;padding:10px 16px;border-radius:12px;
+  font-size:13px;font-weight:500;display:flex;align-items:center;gap:12px;
+  box-shadow:var(--shadow-md);pointer-events:all;
+  animation:toastIn .2s ease;
+}
+@keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.toast-undo{
+  border:none;background:rgba(255,255,255,.16);color:#93c5fd;
+  padding:4px 9px;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;
+}
+.toast-undo:hover{background:rgba(255,255,255,.25)}
+
+/* Utility */
+.hidden{display:none !important}
+.mt-8{margin-top:8px}
+.mt-12{margin-top:12px}
+.mb-0{margin-bottom:0}
+.divline{border:none;border-top:1px solid var(--brd);margin:12px 0}
+.flex-between{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.text-right{text-align:right}
+.wrap{flex-wrap:wrap}
+</style>
+</head>
+<body>
+
+<div id="toast-wrap" class="toast-wrap" aria-live="polite"></div>
+
+<!-- ══════════════ LOADING GATE ══════════════ -->
+<div id="gate-loading" class="gate hidden">
+  <div class="gate-card" style="text-align:center;max-width:420px;padding:34px 24px">
+    <div class="spinner"></div>
+    <div class="gate-title" style="font-size:18px">Cargando desde Google Drive…</div>
+    <div class="gate-sub" id="gate-loading-sub">Sincronizando os teus gastos e aforros</div>
+  </div>
+</div>
+
+<!-- ══════════════ DRIVE SETUP GATE ══════════════ -->
+<div id="gate-setup" class="gate hidden">
+  <div class="gate-card">
+    <div class="gate-hero">
+      <div class="gate-mark">
+        <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="17" rx="3"/>
+          <path d="M8 2v4M16 2v4M3 10h18"/>
+          <path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="gate-title">Gastos Persoais</h1>
+        <div class="gate-sub">Os teus datos gárdanse <strong>sempre en Google Drive</strong> con copias diarias automáticas, para acceder desde móbil e ordenador sen perder nada.</div>
+      </div>
+    </div>
+
+    <div class="info-box">
+      <strong>Por que así?</strong> O teu arquivo <code>gastos_datos.json</code> vive no teu propio Drive (cartafol <code>GastosPersoais</code>). Non caduca a sesión, é gratis, funciona mesmo abrindo este HTML en local e detecta conflitos se editas desde varios dispositivos.
+    </div>
+
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <strong>Copia o script para Google Drive</strong> (xa leva unha clave secreta única xerada para ti).
+        <div class="fgrid-2 mt-8" style="grid-template-columns:1fr auto">
+          <input id="setup-token" class="fi mono" type="text" placeholder="Clave secreta..." aria-label="Clave secreta">
+          <button class="btn btn-sec" style="width:auto;padding:10px 12px" type="button" onclick="regenSetupToken()">Nova clave</button>
+        </div>
+        <div class="btn-row mt-8">
+          <button class="btn btn-pri" type="button" onclick="copyGasScript('setup-token')">Copiar script Code.gs</button>
+          <button class="btn btn-sec" type="button" onclick="downloadGasScript('setup-token')">Descargar Code.gs</button>
+        </div>
+        <pre class="code-snippet" id="setup-code-preview"></pre>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        Abre <a href="https://script.google.com" target="_blank" rel="noopener" style="color:var(--acc);font-weight:700">script.google.com</a> → <strong>Novo proxecto</strong> → pega o código → pulsa <strong>Implementar → Nova implementación → Aplicación web</strong>.<br>
+        • Executar como: <strong>Eu</strong><br>
+        • Quen ten acceso: <strong>Calquera</strong> (protexido pola túa clave secreta)
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <strong>Pega aquí a URL da aplicación web</strong> (remata en <code>/exec</code>) e conecta:
+        <div class="fg mt-8">
+          <label class="fl" for="setup-url">URL de Google Apps Script</label>
+          <input id="setup-url" class="fi mono" type="url" placeholder="https://script.google.com/macros/s/.../exec">
+        </div>
+        <div class="fg">
+          <label class="fl" for="setup-device">Nome deste dispositivo (opcional)</label>
+          <input id="setup-device" class="fi" type="text" placeholder="Ex: Móbil Android, Portátil casa...">
+        </div>
+        <div id="setup-error" class="warn-box hidden" style="background:var(--red-soft);border-color:var(--red-brd);color:#991b1b"></div>
+        <button id="setup-connect-btn" class="btn btn-green" type="button" onclick="connectFromSetup()">Probar conexión e conectar con Drive</button>
+      </div>
+    </div>
+
+    <div class="flex-between mt-12 wrap" style="justify-content:center;gap:6px">
+      <button class="btn-link" type="button" onclick="enterDemoMode()">Probar antes en modo demo (sen gardar en Drive)</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ DRIVE INITIALIZE GATE (empty Drive) ══════════════ -->
+<div id="gate-init" class="gate hidden">
+  <div class="gate-card" style="max-width:500px">
+    <div class="gate-hero">
+      <div class="gate-mark" style="background:var(--green)">
+        <svg viewBox="0 0 24 24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="gate-title">Drive conectado!</h1>
+        <div class="gate-sub">Aínda non existe <code>gastos_datos.json</code> no teu Google Drive. Como queres empezar?</div>
+      </div>
+    </div>
+
+    <div class="fg">
+      <div class="fgrid-2">
+        <div>
+          <label class="fl" for="init-weekly">Orzamento semanal (€)</label>
+          <input id="init-weekly" class="fi mono" type="text" inputmode="decimal" value="50">
+        </div>
+        <div>
+          <label class="fl" for="init-garage">Orzamento garaxe (€)</label>
+          <input id="init-garage" class="fi mono" type="text" inputmode="decimal" value="55">
+        </div>
+      </div>
+    </div>
+
+    <button class="btn btn-pri" type="button" onclick="initEmptyOnDrive()">Empezar desde cero en Drive</button>
+    <button class="btn btn-sec mt-8" type="button" onclick="document.getElementById('init-imp-file').click()">Importar arquivo JSON existente a Drive</button>
+    <input id="init-imp-file" type="file" accept=".json" class="hidden" onchange="handleInitImport(event)">
+    <div class="fhelp mt-8" style="text-align:center">Se importas un JSON antigo (como <code>gastos_20261220.json</code>), a app corrixe automaticamente as datas desprazadas polo erro horario UTC.</div>
+    <div class="text-right mt-12" style="text-align:center">
+      <button class="btn-link" type="button" onclick="disconnectDrive(false)">Cambiar configuración de Drive</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ MAIN APP SHELL ══════════════ -->
+<div id="app-shell" class="app-shell hidden">
+
+  <!-- Desktop Sidebar -->
+  <aside class="sidebar" aria-label="Navegación principal">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="17" rx="3"/>
+          <path d="M8 2v4M16 2v4M3 10h18"/>
+          <path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">Gastos Persoais</div>
+        <div class="brand-sub">Drive Edition v3.0</div>
+      </div>
+    </div>
+
+    <button class="sb-add" type="button" onclick="openEntryModal()">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Engadir movemento
+    </button>
+
+    <nav class="sb-nav">
+      <button class="snb active" data-s="resumo" type="button" onclick="nav('resumo')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7M17.5 14v7"/></svg>
+        Resumo
+      </button>
+      <button class="snb" data-s="semana" type="button" onclick="nav('semana')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2.5"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        Semana
+      </button>
+      <button class="snb" data-s="mes" type="button" onclick="nav('mes')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2.5"/><path d="M8 2v4M16 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>
+        Mes
+      </button>
+      <button class="snb" data-s="historial" type="button" onclick="nav('historial')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 2.5"/><circle cx="12" cy="12" r="9"/></svg>
+        Historial
+      </button>
+      <button class="snb" data-s="config" type="button" onclick="nav('config')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+        Axustes
+      </button>
+    </nav>
+
+    <button class="sb-sync" type="button" id="sb-sync-btn" onclick="manualSync()">
+      <div class="sb-sync-top"><span class="sync-dot" id="sb-sync-dot"></span><span id="sb-sync-title">Google Drive</span></div>
+      <div class="sb-sync-sub" id="sb-sync-sub">Premendo para sincronizar</div>
+    </button>
+  </aside>
+
+  <div class="main-area">
+    <header class="hdr">
+      <div class="hdr-left">
+        <h1 class="hdr-title" id="hdr-title">Resumo</h1>
+        <div class="hdr-sub" id="hdr-sub">—</div>
+      </div>
+      <div class="hdr-actions">
+        <button class="sync-pill" id="hdr-sync-pill" type="button" onclick="manualSync()" aria-label="Estado de sincronización con Google Drive">
+          <span class="sync-dot"></span>
+          <span class="sync-text" id="hdr-sync-text">Drive</span>
+        </button>
+        <button class="hdr-add-btn" type="button" onclick="openEntryModal()" aria-label="Engadir movemento">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="app-banner" class="banner hidden"></div>
+
+    <main class="content">
+
+      <!-- ── SCREEN: RESUMO ── -->
+      <section id="scr-resumo" class="scr active" aria-label="Resumo">
+        <div class="grid-resumo">
+          <div>
+            <div class="hero-card">
+              <div class="hero-lbl">Aforro neto total (ingresos − gastos)</div>
+              <div class="hero-val" id="r-net-total">—</div>
+              <div class="hero-sub" id="r-net-sub"></div>
+            </div>
+
+            <div class="sgrid">
+              <button class="scard" type="button" onclick="goCurrentWeek()">
+                <div class="slbl">Semana actual</div>
+                <div class="sval" id="r-week-bal">—</div>
+                <div class="ssub" id="r-week-sub">—</div>
+              </button>
+              <button class="scard" type="button" onclick="goCurrentMonth()">
+                <div class="slbl" id="r-month-lbl">Mes actual</div>
+                <div class="sval" id="r-month-val">—</div>
+                <div class="ssub" id="r-month-sub">—</div>
+              </button>
+            </div>
+
+            <div class="card">
+              <div class="card-hdr">
+                <div class="card-title">Aforro neto por ano</div>
+                <button class="btn-xs ghost" type="button" onclick="nav('historial')">Ver historial</button>
+              </div>
+              <div id="r-yearly-list"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="card">
+              <div class="card-hdr">
+                <div class="card-title">Evolución do aforro neto</div>
+                <div class="seg" role="tablist" aria-label="Tipo de gráfica">
+                  <button class="seg-btn active" id="ch-mode-mensual" type="button" onclick="setChartMode('mensual')">Mensual</button>
+                  <button class="seg-btn" id="ch-mode-acum" type="button" onclick="setChartMode('acum')">Acumulado</button>
+                </div>
+              </div>
+              <div class="chart-wrap" id="chart-container"></div>
+              <div class="chart-legend" id="chart-legend"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-hdr">
+                <div class="card-title" id="r-week-list-title">Semana actual</div>
+                <button class="btn-xs" type="button" onclick="openEntryModal('semana')">+ Gasto</button>
+              </div>
+              <div id="r-week-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── SCREEN: SEMANA ── -->
+      <section id="scr-semana" class="scr" aria-label="Semana">
+        <div class="pnav">
+          <button class="pnav-btn" type="button" onclick="changeWeek(-1)" aria-label="Semana anterior">&#8249;</button>
+          <div class="pnav-center" onclick="goCurrentWeek()" title="Volver á semana actual">
+            <div class="pnav-label" id="w-label">—</div>
+            <div class="pnav-sub" id="w-sub-nav">—</div>
+          </div>
+          <button class="pnav-btn" id="w-next" type="button" onclick="changeWeek(1)" aria-label="Semana seguinte">&#8250;</button>
+        </div>
+
+        <div class="grid-mes">
+          <div class="card">
+            <div class="card-hdr">
+              <div class="card-title" id="w-budget-title">Orzamento semanal</div>
+              <button class="btn-xs ghost hidden" id="w-budget-reset" type="button" onclick="resetWeekBudget()">Usar xeral</button>
+            </div>
+            <div class="flex-between" style="align-items:flex-end">
+              <div>
+                <div class="slbl">Gastado</div>
+                <div class="amt-lg neg" id="w-spent">0,00 €</div>
+              </div>
+              <div class="text-right">
+                <div class="slbl">Restante</div>
+                <div class="amt-lg" id="w-rem">0,00 €</div>
+              </div>
+            </div>
+            <div class="prog-wrap"><div class="prog-fill prog-ok" id="w-prog" style="width:0%"></div></div>
+            <div style="font-size:12px;text-align:center" class="mut" id="w-days"></div>
+            <hr class="divline">
+            <label class="fl" for="w-budget-edit">Orzamento só desta semana (€)</label>
+            <div class="add-row">
+              <input id="w-budget-edit" class="fi mono" type="text" inputmode="decimal" placeholder="50,00">
+              <button class="btn btn-pri" style="width:auto;padding:11px 16px" type="button" onclick="saveWeekBudget()">Gardar</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-hdr">
+              <div class="card-title" id="w-list-title">Gastos da semana</div>
+              <button class="btn-xs" type="button" onclick="openEntryModal('semana')">+ Engadir</button>
+            </div>
+            <div id="w-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── SCREEN: MES ── -->
+      <section id="scr-mes" class="scr" aria-label="Mes">
+        <div class="pnav">
+          <button class="pnav-btn" type="button" onclick="changeMonth(-1)" aria-label="Mes anterior">&#8249;</button>
+          <div class="pnav-center" onclick="goCurrentMonth()" title="Volver ao mes actual">
+            <div class="pnav-label" id="m-label">—</div>
+            <div class="pnav-sub" id="m-sub-nav">—</div>
+          </div>
+          <button class="pnav-btn" id="m-next" type="button" onclick="changeMonth(1)" aria-label="Mes seguinte">&#8250;</button>
+        </div>
+
+        <div class="grid-mes">
+          <div>
+            <div class="est-card" id="m-est-card">
+              <div class="card-hdr" style="margin-bottom:8px">
+                <div class="card-title">Resumo neto do mes</div>
+                <span id="m-status-badge"></span>
+              </div>
+              <div class="sumrow"><span class="mut">+ Ingresos</span><span class="amt-sm blue" id="me-income">—</span></div>
+              <div class="sumrow"><span class="mut">− Gastos semanais</span><span class="amt-sm neg" id="me-weeks">—</span></div>
+              <div class="sumrow"><span class="mut">− Garaxe</span><span class="amt-sm neg" id="me-garaxe">—</span></div>
+              <div class="sumrow"><span class="mut">− Extras</span><span class="amt-sm neg" id="me-extras">—</span></div>
+              <div class="sumrow total"><span>= Estimación neta</span><span class="amt-md" id="me-total">—</span></div>
+              <div class="sumrow hidden" id="me-diff-row">
+                <span class="mut" style="font-size:12px">Desviación (Real − Est.)</span>
+                <span class="amt-xs" id="me-diff">—</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-hdr">
+                <div class="card-title">Ingresos</div>
+                <div class="flex-between" style="gap:6px">
+                  <button class="btn-xs ghost hidden" id="m-copy-inc-btn" type="button" onclick="copyPrevIncomes()">Copiar anterior</button>
+                  <button class="btn-xs" type="button" onclick="openEntryModal('ingreso')">+ Ingreso</button>
+                </div>
+              </div>
+              <div id="m-income-list"></div>
+              <hr class="divline">
+              <div class="flex-between">
+                <span style="font-size:13px;font-weight:700">Total ingresos</span>
+                <span class="amt-md blue" id="m-income-total">0,00 €</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-hdr">
+                <div class="card-title">Aforro neto real — peche do mes</div>
+                <button class="btn-xs ghost hidden" id="m-af-clear-btn" type="button" onclick="clearAforro()">Limpar</button>
+              </div>
+              <div style="font-size:12px;color:var(--text2);margin-bottom:10px;line-height:1.45">
+                Introduce o <strong>aforro neto real deste mes</strong> (ingresos − gastos). Este valor súmase cada ano para ver o teu aforro anual.
+              </div>
+              <div class="add-row">
+                <input id="m-aforro-input" class="fi mono" type="text" inputmode="decimal" placeholder="Ex: 1250,40">
+                <button class="btn btn-pri" style="width:auto;padding:11px 16px" type="button" onclick="saveAforro()">Gardar</button>
+              </div>
+              <div class="flex-between mt-8 wrap">
+                <span style="font-size:12px;color:var(--text2)" id="m-aforro-note">—</span>
+                <button class="btn-xs ghost hidden" id="m-af-use-est-btn" type="button" onclick="useEstAsAforro()">Usar estimación</button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="card">
+              <div class="card-hdr">
+                <div class="card-title">Semanas</div>
+                <button class="btn-xs ghost" id="m-add-week-btn" type="button" onclick="addOrRestoreWeek()">+ Semana</button>
+              </div>
+              <div id="m-weeks-list"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-hdr">
+                <div class="card-title" id="m-garaxe-title">Garaxe</div>
+                <div class="flex-between" style="gap:6px">
+                  <button class="btn-xs ghost" type="button" onclick="editMonthGarageBudget()">Límite</button>
+                  <button class="btn-xs" type="button" onclick="openEntryModal('garaxe')">+ Gasto</button>
+                </div>
+              </div>
+              <div class="flex-between">
+                <span class="mut" style="font-size:12px" id="m-garaxe-sub">—</span>
+                <span class="amt-md" id="m-garaxe-bal">—</span>
+              </div>
+              <div class="prog-wrap"><div class="prog-fill prog-ok" id="m-garaxe-prog" style="width:0%"></div></div>
+              <div id="m-garaxe-list"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-hdr">
+                <div class="card-title">Gastos extra</div>
+                <button class="btn-xs" type="button" onclick="openEntryModal('extra')">+ Extra</button>
+              </div>
+              <div id="m-extras-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── SCREEN: HISTORIAL ── -->
+      <section id="scr-historial" class="scr" aria-label="Historial">
+        <div class="card">
+          <div class="card-hdr">
+            <div class="card-title">Filtrar historial</div>
+            <div id="hist-summary-badge"></div>
+          </div>
+          <div class="chips" id="hist-year-chips" style="margin-bottom:11px"></div>
+          <div class="search-box" style="margin-bottom:0">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="hist-search" class="fi" type="search" placeholder="Buscar concepto, nota, extra (ex: dentista, café...)" oninput="renderHistorial()">
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hdr">
+            <div class="card-title" id="hist-list-title">Meses rexistrados</div>
+          </div>
+          <div id="hist-list"></div>
+        </div>
+      </section>
+
+      <!-- ── SCREEN: CONFIG ── -->
+      <section id="scr-config" class="scr" aria-label="Axustes">
+        <div class="grid-cfg">
+          <div>
+            <div class="card">
+              <div class="card-hdr">
+                <div class="card-title">Google Drive</div>
+                <span id="cfg-drive-badge"></span>
+              </div>
+              <div id="cfg-drive-info" style="font-size:12.5px;color:var(--text2);line-height:1.5;margin-bottom:12px"></div>
+              <div class="btn-row">
+                <button class="btn btn-pri" type="button" onclick="manualSync()">Sincronizar agora</button>
+                <button class="btn btn-sec" id="cfg-open-folder-btn" type="button" onclick="openDriveFolder()" disabled>Abrir cartafol</button>
+              </div>
+              <div class="btn-row mt-8">
+                <button class="btn btn-sec" type="button" onclick="openDriveConfigModal()">Editar conexión</button>
+                <button class="btn btn-sec" type="button" onclick="openScriptModal()">Ver / copiar Code.gs</button>
+              </div>
+              <button class="btn btn-danger mt-8" type="button" onclick="disconnectDrive(true)">Desconectar este dispositivo</button>
+            </div>
+
+            <div class="card">
+              <div class="card-hdr">
+                <div class="card-title">Copias automáticas en Drive</div>
+                <button class="btn-xs ghost" type="button" onclick="loadDriveBackups()">Actualizar</button>
+              </div>
+              <div style="font-size:12px;color:var(--text2);margin-bottom:10px;line-height:1.4">
+                Cada día que gardas cambios, o script crea automaticamente unha copia de seguridade en <code>GastosPersoais/Backups</code> (garda as últimas 30).
+              </div>
+              <div id="cfg-backups-list"><div class="empty" style="padding:10px">Pulsa "Actualizar" para listar as copias</div></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="card">
+              <div class="card-hdr">
+                <div class="card-title">Orzamentos predeterminados</div>
+              </div>
+              <div class="srow clickable" onclick="editGlobalSetting('weeklyBudget')">
+                <div>
+                  <div class="srow-lbl">Orzamento semanal</div>
+                  <div class="srow-sub">Sábado a venres (podes cambialo en cada semana)</div>
+                </div>
+                <div class="srow-val" id="cfg-weekly">—</div>
+              </div>
+              <div class="srow clickable" onclick="editGlobalSetting('garageBudget')">
+                <div>
+                  <div class="srow-lbl">Orzamento Garaxe</div>
+                  <div class="srow-sub">Límite mensual (non cambia meses pasados con límite propio)</div>
+                </div>
+                <div class="srow-val" id="cfg-garage">—</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-hdr">
+                <div class="card-title">Exportar / Importar JSON</div>
+              </div>
+              <button class="btn btn-sec" type="button" onclick="exportData()">Descargar copia JSON</button>
+              <button class="btn btn-sec mt-8" type="button" onclick="document.getElementById('imp-file').click()">Importar arquivo JSON</button>
+              <input id="imp-file" type="file" accept=".json" class="hidden" onchange="handleSettingsImport(event)">
+              <div class="fhelp mt-8">Ao importar podes elixir entre <strong>combinar</strong> (engadir meses que non tes) ou <strong>substituír todo</strong>. Corríxense tamén datas antigas desprazadas polo erro UTC.</div>
+              <button class="btn btn-danger mt-12" type="button" onclick="confirmResetAll()">Borrar todos os datos</button>
+            </div>
+
+            <div class="card">
+              <div class="card-hdr">
+                <div class="card-title">Acerca de</div>
+              </div>
+              <div class="srow">
+                <div><div class="srow-lbl">Versión</div><div class="srow-sub">Gastos Persoais · Google Drive Edition</div></div>
+                <div class="srow-val mut">3.0</div>
+              </div>
+              <div class="srow">
+                <div><div class="srow-lbl">Revisión en Drive</div><div class="srow-sub" id="cfg-rev-sub">—</div></div>
+                <div class="srow-val mut" id="cfg-rev">—</div>
+              </div>
+              <div class="srow">
+                <div><div class="srow-lbl">Caché local</div><div class="srow-sub">Só respaldo temporal offline</div></div>
+                <div class="srow-val mut" id="cfg-size">—</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Navegación móbil">
+    <button class="bnb active" data-s="resumo" type="button" onclick="nav('resumo')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7M17.5 14v7"/></svg>
+      Resumo
+    </button>
+    <button class="bnb" data-s="semana" type="button" onclick="nav('semana')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2.5"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      Semana
+    </button>
+    <button class="bnb" data-s="mes" type="button" onclick="nav('mes')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2.5"/><path d="M8 2v4M16 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>
+      Mes
+    </button>
+    <button class="bnb" data-s="historial" type="button" onclick="nav('historial')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 2.5"/><circle cx="12" cy="12" r="9"/></svg>
+      Historial
+    </button>
+    <button class="bnb" data-s="config" type="button" onclick="nav('config')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      Axustes
+    </button>
+  </nav>
+</div>
+
+<!-- ══════════════ MODAL: ADD / EDIT ENTRY ══════════════ -->
+<div class="overlay" id="entry-overlay" role="dialog" aria-modal="true" onclick="if(event.target===this)closeModal('entry-overlay')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-hdr">
+      <div class="modal-title" id="em-title">Engadir movemento</div>
+      <button class="modal-close" type="button" onclick="closeModal('entry-overlay')" aria-label="Pechar">&times;</button>
+    </div>
+
+    <div class="fg" id="em-cat-wrap">
+      <label class="fl">Tipo</label>
+      <div class="chips">
+        <button class="chip sel" data-cat="semana" type="button" onclick="setEntryMode('semana')">Semana</button>
+        <button class="chip" data-cat="garaxe" type="button" onclick="setEntryMode('garaxe')">Garaxe</button>
+        <button class="chip" data-cat="extra" type="button" onclick="setEntryMode('extra')">Extra</button>
+        <button class="chip" data-cat="ingreso" type="button" onclick="setEntryMode('ingreso')">Ingreso</button>
+      </div>
+    </div>
+
+    <div class="fg hidden" id="em-name-wrap">
+      <label class="fl" id="em-name-lbl" for="em-name">Concepto</label>
+      <input id="em-name" class="fi" type="text" placeholder="Ex: Dentista, Nómina...">
+    </div>
+
+    <div class="fgrid-2">
+      <div class="fg">
+        <label class="fl" for="em-amount">Importe (€)</label>
+        <input id="em-amount" class="fi mono" type="text" inputmode="decimal" placeholder="0,00">
+      </div>
+      <div class="fg">
+        <label class="fl" for="em-date">Data (opcional)</label>
+        <input id="em-date" class="fi" type="date">
+      </div>
+    </div>
+
+    <div class="fg" id="em-week-wrap">
+      <label class="fl" for="em-week">Semana de destino</label>
+      <select id="em-week" class="fs"></select>
+    </div>
+
+    <div class="fg" id="em-note-wrap">
+      <label class="fl" for="em-note">Descrición / Nota</label>
+      <input id="em-note" class="fi" type="text" placeholder="Ex: Café, compra, taller...">
+    </div>
+
+    <button class="btn btn-pri" id="em-submit-btn" type="button" onclick="submitEntryModal()">Gardar</button>
+    <button class="btn btn-danger hidden mt-8" id="em-del-btn" type="button" onclick="deleteFromEntryModal()">Eliminar movemento</button>
+  </div>
+</div>
+
+<!-- ══════════════ MODAL: NUMBER PROMPT (settings / month garage budget) ══════════════ -->
+<div class="overlay" id="num-overlay" role="dialog" aria-modal="true" onclick="if(event.target===this)closeModal('num-overlay')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-hdr">
+      <div class="modal-title" id="nm-title">Editar</div>
+      <button class="modal-close" type="button" onclick="closeModal('num-overlay')" aria-label="Pechar">&times;</button>
+    </div>
+    <div class="fg">
+      <label class="fl" id="nm-lbl" for="nm-input">Valor (€)</label>
+      <input id="nm-input" class="fi mono" type="text" inputmode="decimal" placeholder="0,00">
+      <div class="fhelp" id="nm-help"></div>
+    </div>
+    <button class="btn btn-pri" type="button" onclick="submitNumModal()">Gardar</button>
+    <button class="btn btn-sec hidden mt-8" id="nm-reset-btn" type="button" onclick="resetNumModal()">Usar valor predeterminado</button>
+  </div>
+</div>
+
+<!-- ══════════════ MODAL: IMPORT OPTIONS ══════════════ -->
+<div class="overlay" id="import-overlay" role="dialog" aria-modal="true" onclick="if(event.target===this)closeModal('import-overlay')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-hdr">
+      <div class="modal-title">Importar arquivo JSON</div>
+      <button class="modal-close" type="button" onclick="closeModal('import-overlay')" aria-label="Pechar">&times;</button>
+    </div>
+    <div id="imp-summary" style="font-size:13px;color:var(--text2);line-height:1.5;margin-bottom:12px"></div>
+    <div class="fg" id="imp-fix-wrap">
+      <label style="display:flex;align-items:flex-start;gap:9px;font-size:13px;cursor:pointer">
+        <input id="imp-fix-dates" type="checkbox" checked style="margin-top:3px;width:16px;height:16px">
+        <span>Corrixir automaticamente semanas desprazadas 1 día (venres–xoves) polo antigo erro UTC.</span>
+      </label>
+    </div>
+    <div id="imp-actions-normal">
+      <button class="btn btn-pri" type="button" onclick="confirmImport('merge')">Combinar (manter os meus meses + engadir os que faltan)</button>
+      <button class="btn btn-danger mt-8" type="button" onclick="confirmImport('replace')">Substituír todos os datos</button>
+    </div>
+    <div id="imp-actions-init" class="hidden">
+      <button class="btn btn-green" type="button" onclick="confirmImport('init')">Subir estes datos a Google Drive</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ MODAL: DRIVE CONFLICT ══════════════ -->
+<div class="overlay" id="conflict-overlay" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div class="modal-title">Conflito de sincronización</div>
+    </div>
+    <div class="warn-box">
+      Outro dispositivo gardou cambios máis recentes en Google Drive mentres ti tiñas cambios sen subir aquí.
+    </div>
+    <div class="fgrid-2" style="margin-bottom:14px">
+      <div class="card mb-0" style="padding:12px">
+        <div class="slbl">Google Drive</div>
+        <div style="font-size:13px;font-weight:700;margin-top:4px" id="cf-remote-rev">—</div>
+        <div style="font-size:11.5px;color:var(--text2);margin-top:3px" id="cf-remote-time">—</div>
+        <div style="font-size:11.5px;color:var(--text2);margin-top:2px" id="cf-remote-info">—</div>
+      </div>
+      <div class="card mb-0" style="padding:12px">
+        <div class="slbl">Este dispositivo</div>
+        <div style="font-size:13px;font-weight:700;margin-top:4px" id="cf-local-rev">—</div>
+        <div style="font-size:11.5px;color:var(--text2);margin-top:3px" id="cf-local-time">—</div>
+        <div style="font-size:11.5px;color:var(--text2);margin-top:2px" id="cf-local-info">—</div>
+      </div>
+    </div>
+    <button class="btn btn-pri" type="button" onclick="resolveConflict('remote')">Usar versión de Google Drive</button>
+    <button class="btn btn-danger mt-8" type="button" onclick="resolveConflict('local')">Manter os meus cambios (crea copia previa en Drive)</button>
+    <button class="btn btn-sec mt-8" type="button" onclick="exportData()">Descargar copia local antes</button>
+  </div>
+</div>
+
+<!-- ══════════════ MODAL: DRIVE CONFIG EDIT ══════════════ -->
+<div class="overlay" id="drivecfg-overlay" role="dialog" aria-modal="true" onclick="if(event.target===this)closeModal('drivecfg-overlay')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-hdr">
+      <div class="modal-title">Conexión con Google Drive</div>
+      <button class="modal-close" type="button" onclick="closeModal('drivecfg-overlay')" aria-label="Pechar">&times;</button>
+    </div>
+    <div class="fg">
+      <label class="fl" for="dc-url">URL da aplicación web (/exec)</label>
+      <input id="dc-url" class="fi mono" type="url" placeholder="https://script.google.com/macros/s/.../exec">
+    </div>
+    <div class="fg">
+      <label class="fl" for="dc-token">Clave secreta (SECRET_TOKEN)</label>
+      <input id="dc-token" class="fi mono" type="text">
+    </div>
+    <div class="fg">
+      <label class="fl" for="dc-device">Nome deste dispositivo</label>
+      <input id="dc-device" class="fi" type="text" placeholder="Ex: Móbil, Portátil...">
+    </div>
+    <div id="dc-err" class="warn-box hidden" style="background:var(--red-soft);border-color:var(--red-brd);color:#991b1b"></div>
+    <button class="btn btn-pri" type="button" onclick="saveDriveConfigModal()">Probar e gardar</button>
+  </div>
+</div>
+
+<!-- ══════════════ MODAL: VIEW / COPY SCRIPT ══════════════ -->
+<div class="overlay" id="script-overlay" role="dialog" aria-modal="true" onclick="if(event.target===this)closeModal('script-overlay')">
+  <div class="modal" style="max-width:600px">
+    <div class="modal-handle"></div>
+    <div class="modal-hdr">
+      <div class="modal-title">Script Google Apps Script (Code.gs)</div>
+      <button class="modal-close" type="button" onclick="closeModal('script-overlay')" aria-label="Pechar">&times;</button>
+    </div>
+    <div class="fhelp" style="margin-bottom:8px">Inclúe a túa clave secreta actual. Se actualizas o código en script.google.com, lembra implementar unha <strong>nova versión</strong>.</div>
+    <textarea id="script-textarea" class="fi" rows="13" readonly></textarea>
+    <div class="btn-row mt-8">
+      <button class="btn btn-pri" type="button" onclick="copyText(document.getElementById('script-textarea').value, 'Script copiado')">Copiar script</button>
+      <button class="btn btn-sec" type="button" onclick="downloadText('Code.gs', document.getElementById('script-textarea').value)">Descargar Code.gs</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ MODAL: CONFIRM ══════════════ -->
+<div class="overlay" id="confirm-overlay" role="dialog" aria-modal="true" onclick="if(event.target===this)closeConfirm(false)">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-hdr">
+      <div class="modal-title" id="cf-title">Confirmar</div>
+    </div>
+    <div id="cf-msg" style="font-size:13.5px;color:var(--text2);line-height:1.5;margin-bottom:16px"></div>
+    <div class="btn-row">
+      <button class="btn btn-sec" type="button" onclick="closeConfirm(false)">Cancelar</button>
+      <button class="btn btn-danger" id="cf-ok-btn" type="button" onclick="closeConfirm(true)">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+/* ══════════════════════════════════════════════════════════════════
+   CONSTANTS & STATE
+   ══════════════════════════════════════════════════════════════════ */
+const MN = {
+  1:'Xaneiro',2:'Febreiro',3:'Marzo',4:'Abril',5:'Maio',6:'Xuño',
+  7:'Xullo',8:'Agosto',9:'Setembro',10:'Outubro',11:'Novembro',12:'Decembro'
+};
+const DAY_SHORT = ['Dom','Lun','Mar','Mér','Xov','Ven','Sáb'];
+const CFG_KEY = 'gastos_drive_cfg_v1';
+const CACHE_KEY = 'gastos_drive_cache_v3';
+
+let cfg = null;         // { url, token, device }
+let isDemo = false;     // true only when explicitly exploring without Drive
+let D = null;           // active document { settings, months, meta }
+let syncState = 'idle'; // 'idle' | 'busy' | 'ok' | 'pending' | 'error' | 'conflict'
+let syncErrorMsg = '';
+let isDirty = false;
+let lastSyncedAt = null;
+let lastSyncedRev = 0;
+let folderUrl = '';
+let backupCount = 0;
+let syncTimer = null;
+let activeConflict = null;
+let pendingImport = null;
+
+let screen = 'resumo';
+let viewSat = null;
+let viewMk = null;
+let chartMode = 'mensual';
+let histYear = 'all';
+const expandedWeeks = {};
+const expandedHist = {};
+
+/* ══════════════════════════════════════════════════════════════════
+   SAFE UTILITIES
+   ══════════════════════════════════════════════════════════════════ */
+function esc(v){
+  return String(v == null ? '' : v)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;')
+    .replace(/'/g,'&#39;');
+}
+function uid(){
+  return 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+}
+function round2(n){
+  const r = Math.round((n + Number.EPSILON) * 100) / 100;
+  return Math.abs(r) < 0.005 ? 0 : r;
+}
+function parseAmt(raw){
+  if (typeof raw === 'number') return isFinite(raw) ? round2(raw) : NaN;
+  let s = String(raw == null ? '' : raw).trim().replace(/[€\s]/g,'');
+  if (!s) return NaN;
+  // Support both "1.234,56" and "1,234.56" and "12,50"
+  if (s.includes(',') && s.includes('.')){
+    if (s.lastIndexOf(',') > s.lastIndexOf('.')) s = s.replace(/\./g,'').replace(',','.');
+    else s = s.replace(/,/g,'');
+  } else {
+    s = s.replace(',','.');
+  }
+  const n = Number(s);
+  return isFinite(n) ? round2(n) : NaN;
+}
+function e2s(n){
+  const v = round2(Number(n) || 0);
+  return v.toFixed(2).replace('.',',');
+}
+function fmt(n, abs){
+  const v = round2(Number(n) || 0);
+  const parts = Math.abs(v).toFixed(2).split('.');
+  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+  const s = parts[0] + ',' + parts[1] + ' €';
+  if (abs) return s;
+  return v < 0 ? '−' + s : s;
+}
+function plural(n, one, many){ return n + ' ' + (n === 1 ? one : many); }
+function randomToken(len = 32){
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789-_';
+  const arr = new Uint8Array(len);
+  if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(arr);
+  else for (let i=0;i<len;i++) arr[i] = Math.floor(Math.random()*256);
+  let out = '';
+  for (let i=0;i<len;i++) out += chars[arr[i] % chars.length];
+  return out;
+}
+function relTime(iso){
+  if (!iso) return 'nunca';
+  const diff = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
+  if (diff < 15) return 'agora mesmo';
+  if (diff < 60) return 'hai ' + diff + ' s';
+  if (diff < 3600) return 'hai ' + Math.floor(diff/60) + ' min';
+  if (diff < 86400) return 'hai ' + Math.floor(diff/3600) + ' h';
+  const d = new Date(iso);
+  return String(d.getDate()).padStart(2,'0') + '/' + String(d.getMonth()+1).padStart(2,'0') + ' ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   TIMEZONE-SAFE LOCAL DATE ENGINE (fixes old UTC bug)
+   Use noon local time so DST changes can never shift dates by 1 day
+   ══════════════════════════════════════════════════════════════════ */
+function ds(d){
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function pd(s){
+  const [y,m,d] = String(s).split('-').map(Number);
+  return new Date(y, m-1, d, 12, 0, 0, 0);
+}
+function addDays(d, n){
+  const c = new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, 12, 0, 0, 0);
+  return c;
+}
+function fd(s){
+  const d = pd(s);
+  return String(d.getDate()).padStart(2,'0') + '/' + String(d.getMonth()+1).padStart(2,'0');
+}
+function fdFull(s){
+  const d = pd(s);
+  return DAY_SHORT[d.getDay()] + ' ' + fd(s);
+}
+function todayD(){
+  const n = new Date();
+  return new Date(n.getFullYear(), n.getMonth(), n.getDate(), 12, 0, 0, 0);
+}
+function todayStr(){ return ds(todayD()); }
+function weekSat(d){
+  const day = d.getDay(); // 0=Sun..6=Sat
+  const offset = day === 6 ? 0 : -(day + 1);
+  return addDays(d, offset);
+}
+function weekFri(sat){ return addDays(sat, 6); }
+function weekWed(sat){ return addDays(sat, 4); }
+function satMonthKey(satStr){
+  const w = weekWed(pd(satStr));
+  return w.getFullYear() + '-' + String(w.getMonth()+1).padStart(2,'0');
+}
+function monthKeyFromDate(d){
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
+}
+function prevMonthKey(mk){
+  const [y,m] = mk.split('-').map(Number);
+  return monthKeyFromDate(new Date(y, m-2, 1, 12, 0, 0));
+}
+function nextMonthKey(mk){
+  const [y,m] = mk.split('-').map(Number);
+  return monthKeyFromDate(new Date(y, m, 1, 12, 0, 0));
+}
+function generateWeeksForMonth(year, month){
+  const first = new Date(year, month-1, 1, 12, 0, 0, 0);
+  let sat = weekSat(first);
+  const weeks = [];
+  for (let i=0;i<7;i++){
+    const wed = weekWed(sat);
+    if (wed.getFullYear() === year && wed.getMonth() === month - 1){
+      weeks.push({ start: ds(sat), end: ds(weekFri(sat)), expenses: [] });
+    }
+    sat = addDays(sat, 7);
+  }
+  weeks.sort((a,b) => a.start.localeCompare(b.start));
+  return weeks;
+}
+function blankMonth(mKey){
+  const [y,m] = mKey.split('-').map(Number);
+  return {
+    name: MN[m] || '?',
+    year: y,
+    month: m,
+    incomes: [],
+    weeks: generateWeeksForMonth(y, m),
+    garaxe: { expenses: [] },
+    extras: [],
+    aforro: null
+  };
+}
+function blankData(weeklyBudget = 50, garageBudget = 55){
+  return {
+    settings: { weeklyBudget: round2(weeklyBudget) || 50, garageBudget: round2(garageBudget) || 55 },
+    months: {},
+    meta: { schemaVersion: 3, rev: 0, updatedAt: null, device: (cfg && cfg.device) || '' }
+  };
+}
+function monthHasData(m){
+  if (!m) return false;
+  if (m.aforro != null) return true;
+  if ((m.incomes || []).length > 0) return true;
+  if ((m.extras || []).length > 0) return true;
+  if ((m.garaxe?.expenses || []).length > 0) return true;
+  if (m.garaxe?.budget != null) return true;
+  if ((m.weeks || []).some(w => (w.expenses || []).length > 0 || w.budget != null)) return true;
+  return false;
+}
+/** Virtual read-only month (never pollutes D.months when just browsing) */
+function getMonthView(mKey){
+  return D.months[mKey] || blankMonth(mKey);
+}
+/** Materialize a month only when actually saving a change */
+function ensureMonth(mKey){
+  if (!D.months[mKey]) D.months[mKey] = blankMonth(mKey);
+  const m = D.months[mKey];
+  if (!m.incomes) m.incomes = [];
+  if (!m.weeks) m.weeks = generateWeeksForMonth(m.year, m.month);
+  if (!m.garaxe) m.garaxe = { expenses: [] };
+  if (!m.garaxe.expenses) m.garaxe.expenses = [];
+  if (!m.extras) m.extras = [];
+  return m;
+}
+function cleanupIfEmpty(mKey){
+  if (D.months[mKey] && !monthHasData(D.months[mKey])) delete D.months[mKey];
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   CALCULATIONS
+   ══════════════════════════════════════════════════════════════════ */
+function wkSpent(w){ return round2((w.expenses||[]).reduce((s,e)=>s+(Number(e.a)||0),0)); }
+function wkBudget(w){ return w.budget != null ? Number(w.budget) : Number(D.settings.weeklyBudget || 50); }
+function wkBal(w){ return round2(wkBudget(w) - wkSpent(w)); }
+function garBudget(m){ return m.garaxe?.budget != null ? Number(m.garaxe.budget) : Number(D.settings.garageBudget || 55); }
+function garSpent(m){ return round2((m.garaxe?.expenses||[]).reduce((s,e)=>s+(Number(e.a)||0),0)); }
+function garBal(m){ return round2(garBudget(m) - garSpent(m)); }
+function extTotal(m){ return round2((m.extras||[]).reduce((s,e)=>s+(Number(e.a)||0),0)); }
+function wksTotal(m){ return round2((m.weeks||[]).reduce((s,w)=>s+wkSpent(w),0)); }
+function incTotal(m){ return round2((m.incomes||[]).reduce((s,i)=>s+(Number(i.a)||0),0)); }
+function estSav(m){ return round2(incTotal(m) - wksTotal(m) - garSpent(m) - extTotal(m)); }
+function monthNetValue(m){
+  if (m.aforro != null) return { val: Number(m.aforro), isEst: false };
+  if (incTotal(m) > 0) return { val: estSav(m), isEst: true };
+  return null;
+}
+function totalMonthsCount(data){
+  return Object.keys((data && data.months) || {}).filter(k => monthHasData(data.months[k])).length;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   NORMALIZATION & UTC-SHIFT REPAIR (for old backups)
+   ══════════════════════════════════════════════════════════════════ */
+function countShiftedWeeks(data){
+  let count = 0;
+  for (const k of Object.keys(data.months || {})){
+    for (const w of (data.months[k].weeks || [])){
+      if (!w.start || !w.end) continue;
+      if (pd(w.start).getDay() === 5 && pd(w.end).getDay() === 4) count++;
+    }
+  }
+  return count;
+}
+function normalizeData(raw, fixUtcWeeks){
+  const out = {
+    settings: {
+      weeklyBudget: Number(raw.settings?.weeklyBudget) > 0 ? round2(Number(raw.settings.weeklyBudget)) : 50,
+      garageBudget: Number(raw.settings?.garageBudget) > 0 ? round2(Number(raw.settings.garageBudget)) : 55
+    },
+    months: {},
+    meta: {
+      schemaVersion: 3,
+      rev: Number(raw.meta?.rev || 0),
+      updatedAt: raw.meta?.updatedAt || null,
+      device: raw.meta?.device || ''
+    }
+  };
+  for (const k of Object.keys(raw.months || {}).sort()){
+    const m = raw.months[k];
+    if (!m || !/^\d{4}-\d{2}$/.test(k)) continue;
+    const [y,mo] = k.split('-').map(Number);
+    const weeks = (m.weeks || []).map(w => {
+      let start = w.start, end = w.end;
+      if (fixUtcWeeks && start && end && pd(start).getDay() === 5 && pd(end).getDay() === 4){
+        start = ds(addDays(pd(start), 1));
+        end = ds(addDays(pd(end), 1));
+      }
+      const nw = {
+        start, end,
+        expenses: (w.expenses || []).map(e => ({
+          id: e.id || uid(),
+          a: round2(Number(e.a) || 0),
+          n: String(e.n || ''),
+          ...(e.d ? { d: e.d } : {})
+        }))
+      };
+      if (w.budget != null && Number(w.budget) > 0) nw.budget = round2(Number(w.budget));
+      return nw;
+    }).sort((a,b) => (a.start||'').localeCompare(b.start||''));
+
+    const normM = {
+      name: m.name || MN[mo] || '?',
+      year: Number(m.year) || y,
+      month: Number(m.month) || mo,
+      incomes: (m.incomes || []).map(i => ({
+        id: i.id || uid(),
+        name: String(i.name || 'Ingreso'),
+        a: round2(Number(i.a) || 0),
+        ...(i.d ? { d: i.d } : {})
+      })),
+      weeks,
+      garaxe: {
+        ...(m.garaxe?.budget != null && Number(m.garaxe.budget) > 0 ? { budget: round2(Number(m.garaxe.budget)) } : {}),
+        expenses: (m.garaxe?.expenses || []).map(e => ({
+          id: e.id || uid(),
+          a: round2(Number(e.a) || 0),
+          n: String(e.n || ''),
+          ...(e.d ? { d: e.d } : {})
+        }))
+      },
+      extras: (m.extras || []).map(e => ({
+        id: e.id || uid(),
+        name: String(e.name || 'Gasto extra'),
+        a: round2(Number(e.a) || 0),
+        n: String(e.n || ''),
+        ...(e.d ? { d: e.d } : {})
+      })),
+      aforro: (m.aforro != null && m.aforro !== '' && isFinite(Number(m.aforro))) ? round2(Number(m.aforro)) : null
+    };
+    if (monthHasData(normM)) out.months[k] = normM;
+  }
+  return out;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   GOOGLE APPS SCRIPT TEMPLATE (embedded for 1-click copy)
+   ══════════════════════════════════════════════════════════════════ */
+function buildGasScript(token){
+  const safeTok = String(token || 'CAMBIA_ESTA_CLAVE_POR_UNHA_LONGA_E_ALEATORIA').replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+  return `/**
+ * GASTOS PERSOAIS — BACKEND EN GOOGLE DRIVE (Google Apps Script)
+ * 1. Vai a https://script.google.com e crea un "Novo proxecto".
+ * 2. Pega este arquivo completo.
+ * 3. Pulsa "Implementar" -> "Nova implementación" -> "Aplicación web".
+ *    - Executar como: Eu
+ *    - Quen ten acceso: Calquera (protexido polo SECRET_TOKEN)
+ * 4. Copia a URL (remata en /exec) e pégaa en Gastos Persoais.
+ */
+const SECRET_TOKEN = '${safeTok}';
+const FOLDER_NAME = 'GastosPersoais';
+const BACKUP_FOLDER_NAME = 'Backups';
+const DATA_FILE_NAME = 'gastos_datos.json';
+const MAX_BACKUPS = 30;
+
+function isAuthorized_(token) {
+  if (!SECRET_TOKEN || SECRET_TOKEN === 'CAMBIA_ESTA_CLAVE_POR_UNHA_LONGA_E_ALEATORIA') return false;
+  if (typeof token !== 'string' || token.length < 8) return false;
+  if (token.length !== SECRET_TOKEN.length) return false;
+  let diff = 0;
+  for (let i = 0; i < token.length; i++) diff |= token.charCodeAt(i) ^ SECRET_TOKEN.charCodeAt(i);
+  return diff === 0;
+}
+function jsonOut_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+function getOrCreateFolder_(parent, name) {
+  const it = parent ? parent.getFoldersByName(name) : DriveApp.getFoldersByName(name);
+  if (it.hasNext()) return it.next();
+  return parent ? parent.createFolder(name) : DriveApp.createFolder(name);
+}
+function getDataFile_(folder) {
+  const it = folder.getFilesByName(DATA_FILE_NAME);
+  return it.hasNext() ? it.next() : null;
+}
+function readStored_(file) {
+  if (!file) return null;
+  const raw = file.getBlob().getDataAsString('UTF-8');
+  return raw && raw.trim() ? JSON.parse(raw) : null;
+}
+function listBackups_(backupFolder) {
+  const out = [];
+  const it = backupFolder.getFiles();
+  while (it.hasNext()) {
+    const f = it.next(), name = f.getName();
+    if (!name.endsWith('.json')) continue;
+    out.push({ id: f.getId(), name: name, size: f.getSize(), updatedAt: f.getLastUpdated().toISOString() });
+  }
+  out.sort((a, b) => b.name.localeCompare(a.name));
+  return out;
+}
+function createDailyBackup_(backupFolder, rawJson) {
+  const tz = Session.getScriptTimeZone() || 'Europe/Madrid';
+  const day = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
+  const name = 'gastos_backup_' + day + '.json';
+  if (!backupFolder.getFilesByName(name).hasNext()) {
+    backupFolder.createFile(name, rawJson, MimeType.PLAIN_TEXT);
+    const list = listBackups_(backupFolder);
+    for (let i = MAX_BACKUPS; i < list.length; i++) {
+      try { DriveApp.getFileById(list[i].id).setTrashed(true); } catch (e) {}
+    }
+  }
+}
+function createSafetyBackup_(backupFolder, rawJson, label) {
+  const tz = Session.getScriptTimeZone() || 'Europe/Madrid';
+  const stamp = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd_HHmmss');
+  backupFolder.createFile('gastos_backup_' + stamp + '_' + label + '.json', rawJson, MimeType.PLAIN_TEXT);
+}
+function validatePayload_(data) {
+  return !!(data && typeof data === 'object' && data.settings && data.months && !Array.isArray(data.months));
+}
+function doGet(e) {
+  try {
+    const p = (e && e.parameter) || {};
+    if (!isAuthorized_(p.token || '')) return jsonOut_({ ok: false, error: 'UNAUTHORIZED', message: 'Clave secreta incorrecta.' });
+    const folder = getOrCreateFolder_(null, FOLDER_NAME);
+    const backupFolder = getOrCreateFolder_(folder, BACKUP_FOLDER_NAME);
+    const file = getDataFile_(folder);
+    const backups = listBackups_(backupFolder);
+    const action = p.action || 'load';
+    if (action === 'ping') {
+      let rev = 0, updatedAt = null, monthCount = 0;
+      if (file) {
+        try {
+          const parsed = readStored_(file);
+          if (parsed) {
+            rev = (parsed.meta && Number(parsed.meta.rev)) || 0;
+            updatedAt = (parsed.meta && parsed.meta.updatedAt) || file.getLastUpdated().toISOString();
+            monthCount = parsed.months ? Object.keys(parsed.months).length : 0;
+          }
+        } catch (err) {}
+      }
+      return jsonOut_({ ok: true, exists: !!file, rev: rev, updatedAt: updatedAt, monthCount: monthCount, backupCount: backups.length, folderUrl: folder.getUrl() });
+    }
+    if (action === 'backups') return jsonOut_({ ok: true, backups: backups, folderUrl: backupFolder.getUrl() });
+    if (action === 'load') {
+      if (!file) return jsonOut_({ ok: true, exists: false, rev: 0, updatedAt: null, backupCount: backups.length, folderUrl: folder.getUrl(), data: null });
+      const parsed = readStored_(file);
+      if (!parsed || !validatePayload_(parsed)) return jsonOut_({ ok: false, error: 'CORRUPT_FILE', message: 'O arquivo en Drive non ten un formato válido.', backupCount: backups.length });
+      return jsonOut_({ ok: true, exists: true, rev: (parsed.meta && Number(parsed.meta.rev)) || 0, updatedAt: (parsed.meta && parsed.meta.updatedAt) || file.getLastUpdated().toISOString(), backupCount: backups.length, folderUrl: folder.getUrl(), data: parsed });
+    }
+    return jsonOut_({ ok: false, error: 'UNKNOWN_ACTION' });
+  } catch (err) {
+    return jsonOut_({ ok: false, error: 'SERVER_ERROR', message: String(err && err.message || err) });
+  }
+}
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  try { lock.waitLock(12000); } catch (err) { return jsonOut_({ ok: false, error: 'BUSY', message: 'Drive está ocupado, téntao de novo.' }); }
+  try {
+    const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (!isAuthorized_(body.token || '')) return jsonOut_({ ok: false, error: 'UNAUTHORIZED', message: 'Clave secreta incorrecta.' });
+    const folder = getOrCreateFolder_(null, FOLDER_NAME);
+    const backupFolder = getOrCreateFolder_(folder, BACKUP_FOLDER_NAME);
+    const file = getDataFile_(folder);
+    const action = body.action || 'save';
+    if (action === 'restore') {
+      const bFile = DriveApp.getFileById(String(body.backupId || ''));
+      let okParent = false;
+      const parents = bFile.getParents();
+      while (parents.hasNext()) { if (parents.next().getId() === backupFolder.getId()) { okParent = true; break; } }
+      if (!okParent) return jsonOut_({ ok: false, error: 'FORBIDDEN_BACKUP' });
+      const bData = JSON.parse(bFile.getBlob().getDataAsString('UTF-8'));
+      if (!validatePayload_(bData)) return jsonOut_({ ok: false, error: 'INVALID_BACKUP' });
+      let currentRev = 0;
+      if (file) {
+        const oldRaw = file.getBlob().getDataAsString('UTF-8');
+        try { currentRev = (JSON.parse(oldRaw).meta && Number(JSON.parse(oldRaw).meta.rev)) || 0; } catch (err) {}
+        createSafetyBackup_(backupFolder, oldRaw, 'pre-restore');
+      }
+      const nextRev = currentRev + 1, nowIso = new Date().toISOString();
+      bData.meta = Object.assign({}, bData.meta || {}, { schemaVersion: 3, rev: nextRev, updatedAt: nowIso, device: body.device || 'restore' });
+      const outJson = JSON.stringify(bData, null, 2);
+      if (file) file.setContent(outJson); else folder.createFile(DATA_FILE_NAME, outJson, MimeType.PLAIN_TEXT);
+      return jsonOut_({ ok: true, rev: nextRev, updatedAt: nowIso, data: bData, backupCount: listBackups_(backupFolder).length });
+    }
+    if (action === 'save') {
+      const data = body.data;
+      if (!validatePayload_(data)) return jsonOut_({ ok: false, error: 'INVALID_DATA' });
+      let currentData = null, currentRaw = '', currentRev = 0;
+      if (file) {
+        currentRaw = file.getBlob().getDataAsString('UTF-8');
+        try { currentData = JSON.parse(currentRaw); currentRev = (currentData.meta && Number(currentData.meta.rev)) || 0; } catch (err) {}
+      }
+      const expectedRev = Number(body.expectedRev || 0);
+      if (!body.force && file && currentData && expectedRev !== currentRev) {
+        return jsonOut_({ ok: false, error: 'CONFLICT', message: 'Hai cambios máis recentes en Google Drive.', serverRev: currentRev, serverUpdatedAt: (currentData.meta && currentData.meta.updatedAt) || file.getLastUpdated().toISOString(), serverData: currentData });
+      }
+      if (file && currentRaw) {
+        if (body.force || body.reason === 'reset' || body.reason === 'import') createSafetyBackup_(backupFolder, currentRaw, body.reason || 'manual');
+        else createDailyBackup_(backupFolder, currentRaw);
+      }
+      const nextRev = currentRev + 1, nowIso = new Date().toISOString();
+      data.meta = { schemaVersion: 3, rev: nextRev, updatedAt: nowIso, device: String(body.device || 'web').slice(0, 60) };
+      const outJson = JSON.stringify(data, null, 2);
+      if (file) file.setContent(outJson); else folder.createFile(DATA_FILE_NAME, outJson, MimeType.PLAIN_TEXT);
+      return jsonOut_({ ok: true, rev: nextRev, updatedAt: nowIso, backupCount: listBackups_(backupFolder).length, folderUrl: folder.getUrl() });
+    }
+    return jsonOut_({ ok: false, error: 'UNKNOWN_ACTION' });
+  } catch (err) {
+    return jsonOut_({ ok: false, error: 'SERVER_ERROR', message: String(err && err.message || err) });
+  } finally {
+    try { lock.releaseLock(); } catch (e) {}
+  }
+}`;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   LOCAL STORAGE (Config + Offline Mirror Cache ONLY)
+   ══════════════════════════════════════════════════════════════════ */
+function readCfg(){
+  try {
+    const r = localStorage.getItem(CFG_KEY);
+    if (!r) return null;
+    const o = JSON.parse(r);
+    if (!o || !o.url || !o.token) return null;
+    return o;
+  } catch (e) { return null; }
+}
+function writeCfg(newCfg){
+  cfg = newCfg;
+  try {
+    if (newCfg) localStorage.setItem(CFG_KEY, JSON.stringify(newCfg));
+    else localStorage.removeItem(CFG_KEY);
+  } catch (e) {}
+}
+function readCache(){
+  try {
+    const r = localStorage.getItem(CACHE_KEY);
+    return r ? JSON.parse(r) : null;
+  } catch (e) { return null; }
+}
+function writeCache(){
+  if (isDemo || !D) return;
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify({
+      data: D,
+      dirty: isDirty,
+      lastSyncedAt,
+      lastSyncedRev
+    }));
+  } catch (e) {}
+}
+function clearCache(){
+  try { localStorage.removeItem(CACHE_KEY); } catch (e) {}
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   GOOGLE DRIVE SYNC CLIENT (CORS-simple requests, no preflight)
+   ══════════════════════════════════════════════════════════════════ */
+function validateGasUrl(rawUrl){
+  const url = String(rawUrl || '').trim();
+  if (!url || !/^https:\/\/script\.google\.com\//.test(url)){
+    return { ok: false, error: 'Pega unha URL válida de Google Apps Script (empeza por https://script.google.com/macros/s/.../exec).' };
+  }
+  if (url.includes('/home/projects/')){
+    return { ok: false, error: 'Esa é a URL do editor, non da aplicación web. Pulsa "Implementar → Nova implementación → Aplicación web" e copia a URL que remata en /exec.' };
+  }
+  if (/\/dev(\?|$)/.test(url)){
+    return { ok: false, error: 'A URL remata en /dev (só de proba). Debes usar a URL pública que remata en /exec.' };
+  }
+  if (!/\/exec(\?|$)/.test(url)){
+    return { ok: false, error: 'A URL debe rematar en /exec.' };
+  }
+  // Strip trailing query params if user pasted them by mistake
+  return { ok: true, url: url.split('?')[0] };
+}
+function buildPingUrl(targetCfg){
+  const url = new URL(targetCfg.url);
+  url.searchParams.set('action', 'ping');
+  url.searchParams.set('token', targetCfg.token);
+  url.searchParams.set('_ts', String(Date.now()));
+  return url.toString();
+}
+function parseGasResponse(res, text){
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const trimmed = String(text || '').trim();
+  if (trimmed.startsWith('<')){
+    throw new Error('Google devolveu HTML en lugar de JSON. Revisa que "Quen ten acceso" sexa "Calquera" (non "Só eu") e volve implementar.');
+  }
+  try {
+    return JSON.parse(trimmed);
+  } catch (e) {
+    throw new Error('Resposta non válida do servidor (non é JSON).');
+  }
+}
+async function gasGet(params, targetCfg = cfg){
+  const url = new URL(targetCfg.url);
+  url.searchParams.set('token', targetCfg.token);
+  for (const [k,v] of Object.entries(params || {})) url.searchParams.set(k, String(v));
+  // Use query timestamp instead of cache:'no-store' to avoid extra Cache-Control/Pragma CORS headers
+  url.searchParams.set('_ts', String(Date.now()));
+  const res = await fetch(url.toString(), { method: 'GET', redirect: 'follow' });
+  const text = await res.text();
+  return parseGasResponse(res, text);
+}
+async function gasPost(payload, targetCfg = cfg){
+  // Content-Type: text/plain avoids CORS OPTIONS preflight (Apps Script doesn't support OPTIONS)
+  const res = await fetch(targetCfg.url, {
+    method: 'POST',
+    redirect: 'follow',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(Object.assign({}, payload, { token: targetCfg.token }))
+  });
+  const text = await res.text();
+  return parseGasResponse(res, text);
+}
+
+function updateSyncUI(){
+  const dotCls = {
+    ok: 'sync-ok',
+    pending: 'sync-pending',
+    busy: 'sync-busy',
+    error: 'sync-err',
+    conflict: 'sync-err',
+    idle: ''
+  }[syncState] || '';
+
+  let shortTxt = 'Drive';
+  let titleTxt = 'Google Drive';
+  let subTxt = '';
+
+  if (isDemo){
+    shortTxt = 'Modo demo';
+    titleTxt = 'Modo demo (sen Drive)';
+    subTxt = 'Pulsa para conectar Drive';
+  } else if (syncState === 'busy'){
+    shortTxt = 'Sincronizando…';
+    titleTxt = 'Sincronizando…';
+    subTxt = 'Comunicando con Drive';
+  } else if (syncState === 'conflict'){
+    shortTxt = 'Conflito';
+    titleTxt = 'Conflito detectado';
+    subTxt = 'Pulsa para resolver';
+  } else if (syncState === 'error'){
+    shortTxt = 'Erro Drive';
+    titleTxt = 'Erro con Drive';
+    subTxt = syncErrorMsg || 'Pulsa para reintentar';
+  } else if (syncState === 'pending' || isDirty){
+    shortTxt = 'Pendente';
+    titleTxt = 'Cambios pendentes';
+    subTxt = 'Subindo a Google Drive…';
+  } else if (syncState === 'ok'){
+    shortTxt = 'Sincronizado';
+    titleTxt = 'Drive sincronizado';
+    subTxt = 'Rev ' + lastSyncedRev + ' · ' + relTime(lastSyncedAt);
+  } else {
+    subTxt = 'Pulsa para sincronizar';
+  }
+
+  const pill = document.getElementById('hdr-sync-pill');
+  if (pill){
+    pill.className = 'sync-pill ' + (isDemo ? 'sync-pending' : dotCls);
+    document.getElementById('hdr-sync-text').textContent = shortTxt;
+  }
+  const sbDot = document.getElementById('sb-sync-dot');
+  if (sbDot){
+    sbDot.className = 'sync-dot';
+    sbDot.style.background = isDemo ? 'var(--amber)'
+      : syncState === 'ok' && !isDirty ? 'var(--green)'
+      : syncState === 'pending' || isDirty ? 'var(--amber)'
+      : syncState === 'error' || syncState === 'conflict' ? 'var(--red)'
+      : syncState === 'busy' ? 'transparent' : 'var(--text3)';
+    if (syncState === 'busy' && !isDemo){
+      sbDot.style.border = '2px solid var(--acc-brd)';
+      sbDot.style.borderTopColor = 'var(--acc)';
+      sbDot.style.width = '10px';
+      sbDot.style.height = '10px';
+      sbDot.style.animation = 'spin .7s linear infinite';
+    } else {
+      sbDot.style.border = 'none';
+      sbDot.style.width = '8px';
+      sbDot.style.height = '8px';
+      sbDot.style.animation = 'none';
+    }
+    document.getElementById('sb-sync-title').textContent = titleTxt;
+    document.getElementById('sb-sync-sub').textContent = subTxt;
+  }
+
+  const banner = document.getElementById('app-banner');
+  if (banner){
+    if (isDemo){
+      banner.className = 'banner banner-amber';
+      banner.innerHTML = '<span><strong>Modo demo activo:</strong> os cambios non se gardan en Google Drive.</span><button class="banner-btn" type="button" onclick="exitDemoToSetup()">Conectar Drive</button>';
+    } else if (syncState === 'conflict'){
+      banner.className = 'banner banner-red';
+      banner.innerHTML = '<span><strong>Conflito:</strong> hai cambios novos en Google Drive e cambios locais sen subir.</span><button class="banner-btn" type="button" onclick="openConflictModal()">Resolver</button>';
+    } else if (syncState === 'error'){
+      banner.className = 'banner banner-red';
+      banner.innerHTML = '<span><strong>Sen sincronización con Drive:</strong> ' + esc(syncErrorMsg || 'comproba a conexión') + '. Os cambios quedan en caché local.</span><button class="banner-btn" type="button" onclick="manualSync()">Reintentar</button>';
+    } else if (isDirty && syncState === 'pending'){
+      banner.className = 'banner banner-blue';
+      banner.innerHTML = '<span><strong>Gardando en Google Drive…</strong> cambios pendentes de subir.</span>';
+    } else {
+      banner.className = 'banner hidden';
+      banner.innerHTML = '';
+    }
+  }
+}
+
+function markDirtyAndSync(reason = ''){
+  if (isDemo){
+    renderCurrent();
+    return;
+  }
+  isDirty = true;
+  if (D && D.meta) D.meta.updatedAt = new Date().toISOString();
+  writeCache();
+  syncState = 'pending';
+  updateSyncUI();
+  renderCurrent();
+  if (syncTimer) clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => { pushToDrive(false, reason); }, 750);
+}
+
+async function pushToDrive(force = false, reason = ''){
+  if (isDemo || !cfg || !D) return false;
+  if (syncTimer) { clearTimeout(syncTimer); syncTimer = null; }
+  syncState = 'busy';
+  updateSyncUI();
+  try {
+    const out = await gasPost({
+      action: 'save',
+      expectedRev: lastSyncedRev,
+      force: !!force,
+      reason: reason || '',
+      device: cfg.device || navigator.platform || 'web',
+      data: D
+    });
+    if (!out.ok){
+      if (out.error === 'CONFLICT'){
+        syncState = 'conflict';
+        activeConflict = {
+          remoteRev: out.serverRev,
+          remoteUpdatedAt: out.serverUpdatedAt,
+          remoteData: normalizeData(out.serverData, false)
+        };
+        updateSyncUI();
+        openConflictModal();
+        return false;
+      }
+      throw new Error(out.message || out.error || 'Erro ao gardar');
+    }
+    lastSyncedRev = out.rev;
+    lastSyncedAt = out.updatedAt;
+    backupCount = out.backupCount || backupCount;
+    if (out.folderUrl) folderUrl = out.folderUrl;
+    D.meta = Object.assign({}, D.meta || {}, { schemaVersion: 3, rev: out.rev, updatedAt: out.updatedAt });
+    isDirty = false;
+    syncState = 'ok';
+    syncErrorMsg = '';
+    writeCache();
+    updateSyncUI();
+    if (screen === 'config') renderConfig();
+    return true;
+  } catch (err) {
+    syncState = 'error';
+    syncErrorMsg = err.message || 'Erro de rede';
+    updateSyncUI();
+    return false;
+  }
+}
+
+async function pullFromDrive(silent = false){
+  if (isDemo || !cfg) return 'demo';
+  if (!silent){
+    syncState = 'busy';
+    updateSyncUI();
+  }
+  try {
+    const res = await gasGet({ action: 'load' });
+    if (!res.ok) throw new Error(res.message || res.error || 'Erro ao cargar');
+    if (res.folderUrl) folderUrl = res.folderUrl;
+    backupCount = res.backupCount || 0;
+
+    if (!res.exists || !res.data){
+      syncState = 'idle';
+      syncErrorMsg = '';
+      updateSyncUI();
+      return 'empty';
+    }
+
+    const remoteData = normalizeData(res.data, false);
+    const remoteRev = Number(res.rev || remoteData.meta.rev || 0);
+    const remoteUpdated = res.updatedAt || remoteData.meta.updatedAt || null;
+
+    if (isDirty && D){
+      if (remoteRev === lastSyncedRev){
+        // Safe to push our pending edits right now
+        return (await pushToDrive(false)) ? 'pushed' : 'error';
+      } else {
+        syncState = 'conflict';
+        activeConflict = { remoteRev, remoteUpdatedAt: remoteUpdated, remoteData };
+        updateSyncUI();
+        openConflictModal();
+        return 'conflict';
+      }
+    }
+
+    D = remoteData;
+    lastSyncedRev = remoteRev;
+    lastSyncedAt = remoteUpdated || new Date().toISOString();
+    isDirty = false;
+    syncState = 'ok';
+    syncErrorMsg = '';
+    writeCache();
+    updateSyncUI();
+    renderCurrent();
+    return 'loaded';
+  } catch (err) {
+    syncState = 'error';
+    syncErrorMsg = err.message || 'Non se puido conectar con Google Drive';
+    updateSyncUI();
+    return 'error';
+  }
+}
+
+async function manualSync(){
+  if (isDemo){
+    exitDemoToSetup();
+    return;
+  }
+  if (syncState === 'conflict'){
+    openConflictModal();
+    return;
+  }
+  if (isDirty){
+    const ok = await pushToDrive(false);
+    if (ok) toast('Gardado en Google Drive');
+  } else {
+    const st = await pullFromDrive(false);
+    if (st === 'loaded') toast('Sincronizado desde Google Drive');
+    else if (st === 'empty') showGate('init');
+  }
+}
+
+function openConflictModal(){
+  if (!activeConflict) return;
+  document.getElementById('cf-remote-rev').textContent = 'Rev ' + activeConflict.remoteRev;
+  document.getElementById('cf-remote-time').textContent = relTime(activeConflict.remoteUpdatedAt);
+  document.getElementById('cf-remote-info').textContent = plural(totalMonthsCount(activeConflict.remoteData), 'mes', 'meses');
+  document.getElementById('cf-local-rev').textContent = 'Base Rev ' + lastSyncedRev;
+  document.getElementById('cf-local-time').textContent = relTime(D.meta?.updatedAt);
+  document.getElementById('cf-local-info').textContent = plural(totalMonthsCount(D), 'mes', 'meses');
+  openModal('conflict-overlay');
+}
+async function resolveConflict(choice){
+  if (!activeConflict) return;
+  if (choice === 'remote'){
+    D = activeConflict.remoteData;
+    lastSyncedRev = activeConflict.remoteRev;
+    lastSyncedAt = activeConflict.remoteUpdatedAt;
+    isDirty = false;
+    syncState = 'ok';
+    activeConflict = null;
+    writeCache();
+    closeModal('conflict-overlay');
+    updateSyncUI();
+    renderCurrent();
+    toast('Versión de Drive cargada');
+  } else {
+    closeModal('conflict-overlay');
+    activeConflict = null;
+    const ok = await pushToDrive(true, 'conflict-local');
+    if (ok) toast('Cambios locais subidos (copia previa gardada en Drive)');
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   GATES & BOOT FLOW
+   ══════════════════════════════════════════════════════════════════ */
+function showGate(which){
+  document.getElementById('gate-loading').classList.toggle('hidden', which !== 'loading');
+  document.getElementById('gate-setup').classList.toggle('hidden', which !== 'setup');
+  document.getElementById('gate-init').classList.toggle('hidden', which !== 'init');
+  document.getElementById('app-shell').classList.toggle('hidden', which !== 'app');
+}
+
+function regenSetupToken(){
+  const t = randomToken(32);
+  document.getElementById('setup-token').value = t;
+  updateSetupPreview();
+}
+function updateSetupPreview(){
+  const t = document.getElementById('setup-token').value.trim() || 'CAMBIA_ESTA_CLAVE_POR_UNHA_LONGA_E_ALEATORIA';
+  document.getElementById('setup-code-preview').textContent = buildGasScript(t);
+}
+function copyGasScript(inputId){
+  const t = document.getElementById(inputId).value.trim();
+  if (!t || t.length < 8){ toast('Escribe unha clave de polo menos 8 caracteres'); return; }
+  copyText(buildGasScript(t), 'Script Code.gs copiado');
+}
+function downloadGasScript(inputId){
+  const t = document.getElementById(inputId).value.trim();
+  if (!t || t.length < 8){ toast('Escribe unha clave de polo menos 8 caracteres'); return; }
+  downloadText('Code.gs', buildGasScript(t));
+}
+
+async function connectFromSetup(){
+  const rawUrl = document.getElementById('setup-url').value.trim();
+  const token = document.getElementById('setup-token').value.trim();
+  const device = document.getElementById('setup-device').value.trim() || detectDeviceName();
+  const errEl = document.getElementById('setup-error');
+  const btn = document.getElementById('setup-connect-btn');
+  errEl.classList.add('hidden');
+
+  const v = validateGasUrl(rawUrl);
+  if (!v.ok){
+    errEl.textContent = v.error;
+    errEl.classList.remove('hidden');
+    return;
+  }
+  const url = v.url;
+  document.getElementById('setup-url').value = url;
+  if (!token || token.length < 8){
+    errEl.textContent = 'A clave secreta debe ter polo menos 8 caracteres.';
+    errEl.classList.remove('hidden');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'Probando conexión…';
+  const testCfg = { url, token, device };
+  try {
+    const res = await gasGet({ action: 'ping' }, testCfg);
+    if (!res.ok) throw new Error(res.message || res.error || 'Erro ao verificar o script');
+    writeCfg(testCfg);
+    isDemo = false;
+    folderUrl = res.folderUrl || '';
+    backupCount = res.backupCount || 0;
+    await bootWithDrive();
+  } catch (err) {
+    const msg = String(err && err.message || err);
+    const isNet = /NetworkError|Failed to fetch|Load failed/i.test(msg);
+    const pingUrl = buildPingUrl(testCfg);
+    if (isNet){
+      errEl.innerHTML = '<strong>Erro de rede / CORS:</strong> ' + esc(msg)
+        + '<br><br>1. Asegúrate de que en <strong>Implementar → Xestionar implementacións</strong>, <em>Executar como</em> sexa <strong>Eu</strong> e <em>Quen ten acceso</em> sexa <strong>Calquera</strong> (non «Só eu» nin «Calquera con conta de Google»).'
+        + '<br>2. Se cambiaches o código ou o token, crea unha <strong>Nova versión</strong> na implementación.'
+        + '<br>3. En Firefox/Brave, proba a desactivar o bloqueo de rastrexo/bloqueador de anuncios para esta páxina ou abre o HTML desde Chrome.'
+        + '<br><br><a href="' + esc(pingUrl) + '" target="_blank" rel="noopener" style="color:inherit;font-weight:700;text-decoration:underline">Abrir URL de proba nunha pestana nova →</a>'
+        + '<div style="font-size:11.5px;margin-top:4px;opacity:.9">Se nesa pestana ves <code>{"ok":true,...}</code>, o script está ben e é un bloqueo do navegador/extensión. Se ves erro ou inicio de sesión de Google, o fallo está na implementación do script.</div>';
+    } else {
+      errEl.textContent = 'Non se puido conectar: ' + msg;
+    }
+    errEl.classList.remove('hidden');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Probar conexión e conectar con Drive';
+  }
+}
+
+function detectDeviceName(){
+  const ua = navigator.userAgent || '';
+  if (/Android/i.test(ua)) return 'Android';
+  if (/iPhone|iPad/i.test(ua)) return 'iOS';
+  if (/Mac/i.test(ua)) return 'Mac';
+  if (/Win/i.test(ua)) return 'Windows';
+  return 'Navegador';
+}
+
+async function bootWithDrive(){
+  showGate('loading');
+  document.getElementById('gate-loading-sub').textContent = 'Conectando con Google Drive…';
+  const cache = readCache();
+  if (cache && cache.data){
+    D = normalizeData(cache.data, false);
+    isDirty = !!cache.dirty;
+    lastSyncedAt = cache.lastSyncedAt || null;
+    lastSyncedRev = Number(cache.lastSyncedRev || 0);
+  }
+  const status = await pullFromDrive(true);
+  if (status === 'empty'){
+    // Drive connected, file doesn't exist yet
+    showGate('init');
+    return;
+  }
+  if (status === 'error' && !D){
+    showGate('setup');
+    document.getElementById('setup-url').value = cfg.url;
+    document.getElementById('setup-token').value = cfg.token;
+    document.getElementById('setup-device').value = cfg.device || '';
+    updateSetupPreview();
+    const errEl = document.getElementById('setup-error');
+    errEl.textContent = 'Non se puido cargar desde Drive: ' + syncErrorMsg + '. Revisa a conexión ou as credenciais.';
+    errEl.classList.remove('hidden');
+    return;
+  }
+  initViewDates();
+  showGate('app');
+  updateSyncUI();
+  nav(screen || 'resumo');
+}
+
+async function initEmptyOnDrive(){
+  const wb = parseAmt(document.getElementById('init-weekly').value);
+  const gb = parseAmt(document.getElementById('init-garage').value);
+  D = blankData(wb > 0 ? wb : 50, gb > 0 ? gb : 55);
+  lastSyncedRev = 0;
+  isDirty = true;
+  showGate('loading');
+  document.getElementById('gate-loading-sub').textContent = 'Creando gastos_datos.json en Google Drive…';
+  const ok = await pushToDrive(true, 'init');
+  if (!ok){
+    showGate('init');
+    toast('Erro ao crear o arquivo en Drive: ' + syncErrorMsg);
+    return;
+  }
+  initViewDates();
+  showGate('app');
+  updateSyncUI();
+  nav('resumo');
+  toast('Arquivo creado en Google Drive!');
+}
+
+function enterDemoMode(){
+  isDemo = true;
+  D = buildDemoData();
+  lastSyncedRev = 0;
+  lastSyncedAt = null;
+  isDirty = false;
+  syncState = 'idle';
+  initViewDates();
+  showGate('app');
+  updateSyncUI();
+  nav('resumo');
+}
+function exitDemoToSetup(){
+  isDemo = false;
+  D = null;
+  showGate('setup');
+  if (!document.getElementById('setup-token').value) regenSetupToken();
+}
+
+function buildDemoData(){
+  // Clean demo dataset (Jan–Apr 2026) used ONLY in explicit demo mode (never written to Drive)
+  return normalizeData({
+    settings: { weeklyBudget: 50, garageBudget: 55 },
+    months: {
+      '2026-01': {
+        name:'Xaneiro',year:2026,month:1,
+        incomes:[{id:'di1',name:'Nómina',a:1650}],
+        aforro:1058.03,
+        garaxe:{expenses:[{id:'g001',a:7,n:'Lavado'},{id:'g002',a:9.99,n:'Limpaparabrisas'}]},
+        extras:[{id:'x001',name:'Gastos extr.',a:25,n:''},{id:'x002',name:'Dentista',a:125,n:''},{id:'x003',name:'Mapfre',a:120.52,n:''}],
+        weeks:[
+          {start:'2026-01-03',end:'2026-01-09',expenses:[]},
+          {start:'2026-01-10',end:'2026-01-16',expenses:[{id:'e001',a:1.8,n:'Café'},{id:'e002',a:6.29,n:'Panadería'},{id:'e003',a:22.09,n:'Supermercado'},{id:'e004',a:8.22,n:'Farmacia'},{id:'e005',a:14.49,n:'Comida'},{id:'e006',a:61.7,n:'Compra grande'},{id:'e007',a:51.7,n:'Cea'}]},
+          {start:'2026-01-17',end:'2026-01-23',expenses:[{id:'e008',a:1.8,n:'Café'},{id:'e009',a:1.8,n:'Café'},{id:'e010',a:6.29,n:'Panadería'},{id:'e011',a:19.65,n:'Supermercado'}]},
+          {start:'2026-01-24',end:'2026-01-30',expenses:[{id:'e012',a:2.9,n:'Café e tostada'},{id:'e013',a:15,n:'Menú'},{id:'e014',a:11,n:'Tapas'},{id:'e015',a:5,n:'Parking'},{id:'e016',a:2.1,n:'Pan'},{id:'e017',a:4.99,n:'Froita'}]}
+        ]
+      },
+      '2026-02': {
+        name:'Febreiro',year:2026,month:2,
+        incomes:[{id:'di2',name:'Nómina',a:1650}],
+        aforro:1120.40,
+        garaxe:{expenses:[{id:'g101',a:7,n:'Lavado'},{id:'g102',a:9.99,n:'Limpador'},{id:'g103',a:25,n:'Gasolina'}]},
+        extras:[{id:'x101',name:'Viaxe',a:169.55,n:'Valencia'}],
+        weeks:[
+          {start:'2026-01-31',end:'2026-02-06',expenses:[{id:'e101',a:1.8,n:'Café'},{id:'e102',a:1.9,n:'Café'},{id:'e103',a:4.95,n:'Almorzo'},{id:'e104',a:1.8,n:'Café'}]},
+          {start:'2026-02-07',end:'2026-02-13',expenses:[{id:'e105',a:1.8,n:'Café'},{id:'e106',a:1.8,n:'Café'},{id:'e107',a:2.5,n:'Pan'},{id:'e108',a:10,n:'Comida'},{id:'e109',a:1.5,n:'Auga'},{id:'e110',a:17.25,n:'Supermercado'},{id:'e111',a:8,n:'Café e doce'}]},
+          {start:'2026-02-14',end:'2026-02-20',expenses:[{id:'e112',a:1.8,n:'Café'},{id:'e113',a:18.77,n:'Supermercado'},{id:'e114',a:9.46,n:'Verdura'},{id:'e115',a:10,n:'Comida'},{id:'e116',a:1.5,n:'Café'},{id:'e117',a:11,n:'Tapas'},{id:'e118',a:2.7,n:'Pan'}]},
+          {start:'2026-02-21',end:'2026-02-27',expenses:[{id:'e119',a:9,n:'Cine'},{id:'e120',a:3.4,n:'Café'},{id:'e121',a:3.2,n:'Pan'},{id:'e122',a:1.99,n:'Froita'},{id:'e123',a:9.99,n:'Subscrición'},{id:'e124',a:15,n:'Cea'}]}
+        ]
+      },
+      '2026-03': {
+        name:'Marzo',year:2026,month:3,
+        incomes:[{id:'di3',name:'Nómina',a:1650}],
+        aforro:1041.27,
+        garaxe:{expenses:[{id:'g201',a:7,n:''},{id:'g202',a:9.99,n:''},{id:'g203',a:38.6,n:'Gasolina'},{id:'g204',a:37.95,n:'Revisión'}]},
+        extras:[{id:'x201',name:'Dentista',a:250,n:''}],
+        weeks:[
+          {start:'2026-02-28',end:'2026-03-06',expenses:[{id:'e201',a:1.8,n:'Café'}]},
+          {start:'2026-03-07',end:'2026-03-13',expenses:[{id:'e202',a:11.4,n:'Comida'},{id:'e203',a:14.99,n:'Supermercado'},{id:'e204',a:5.8,n:'Almorzo'},{id:'e205',a:7.25,n:'Farmacia'}]},
+          {start:'2026-03-14',end:'2026-03-20',expenses:[{id:'e206',a:1.8,n:'Café'},{id:'e207',a:1.8,n:'Café'},{id:'e208',a:6.6,n:'Pan'},{id:'e209',a:7.1,n:'Café'}]},
+          {start:'2026-03-21',end:'2026-03-27',expenses:[{id:'e210',a:91,n:'Compra mes'},{id:'e211',a:25.5,n:'Cea'},{id:'e212',a:2.5,n:'Pan'},{id:'e213',a:6.9,n:'Froita'},{id:'e214',a:1.8,n:'Café'},{id:'e215',a:0.26,n:'Bolsa'}]}
+        ]
+      },
+      '2026-04': {
+        name:'Abril',year:2026,month:4,
+        incomes:[{id:'di4',name:'Nómina',a:1650}],
+        aforro:1185.00,
+        garaxe:{expenses:[{id:'g301',a:7,n:''},{id:'g302',a:9.99,n:''}]},
+        extras:[{id:'x301',name:'Voos',a:75.98,n:'Alen e Pedro deben 75,99 c/u'},{id:'x302',name:'Dentista',a:125,n:''}],
+        weeks:[
+          {start:'2026-03-28',end:'2026-04-03',expenses:[{id:'e301',a:2.5,n:'Café'},{id:'e302',a:2.5,n:'Pan'},{id:'e303',a:9.35,n:'Supermercado'},{id:'e304',a:23.8,n:'Cea'},{id:'e305',a:2.35,n:'Auga'},{id:'e306',a:20,n:'Agasallo'},{id:'e307',a:3.6,n:'Café'},{id:'e308',a:69.99,n:'Zapatillas'}]},
+          {start:'2026-04-04',end:'2026-04-10',expenses:[{id:'e309',a:12,n:'Menú'},{id:'e310',a:3.39,n:'Pan'},{id:'e311',a:17.75,n:'Supermercado'},{id:'e312',a:3.6,n:'Café'},{id:'e313',a:7.7,n:'Froita'},{id:'e314',a:11,n:'Tapas'},{id:'e315',a:12.51,n:'Farmacia'}]},
+          {start:'2026-04-11',end:'2026-04-17',expenses:[{id:'e316',a:1.8,n:'Café'},{id:'e317',a:1.8,n:'Café'},{id:'e318',a:1.8,n:'Café'},{id:'e319',a:5.68,n:'Pan'},{id:'e320',a:10.29,n:'Supermercado'},{id:'e321',a:20.99,n:'Camiseta'}]},
+          {start:'2026-04-18',end:'2026-04-24',expenses:[{id:'e322',a:1.8,n:'Café'},{id:'e323',a:2.2,n:'Pan'},{id:'e324',a:3.9,n:'Froita'},{id:'e325',a:2.5,n:'Café'}]},
+          {start:'2026-04-25',end:'2026-05-01',expenses:[{id:'e326',a:1.8,n:'café'},{id:'e327',a:1.8,n:'café'},{id:'e328',a:1.8,n:'café'},{id:'e329',a:3.8,n:'tostada'}]}
+        ]
+      }
+    }
+  }, false);
+}
+
+function initViewDates(){
+  const curSat = ds(weekSat(todayD()));
+  viewSat = curSat;
+  viewMk = satMonthKey(curSat);
+  expandedWeeks[curSat] = true;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   NAVIGATION
+   ══════════════════════════════════════════════════════════════════ */
+const SCREEN_TITLES = {
+  resumo:'Resumo', semana:'Semana', mes:'Mes', historial:'Historial', config:'Axustes'
+};
+function nav(name){
+  screen = name;
+  document.querySelectorAll('.scr').forEach(el => el.classList.toggle('active', el.id === 'scr-' + name));
+  document.querySelectorAll('.snb,.bnb').forEach(el => el.classList.toggle('active', el.dataset.s === name));
+  document.getElementById('hdr-title').textContent = SCREEN_TITLES[name] || name;
+  renderCurrent();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+function renderCurrent(){
+  if (!D) return;
+  if (screen === 'resumo') renderResumo();
+  else if (screen === 'semana') renderSemana();
+  else if (screen === 'mes') renderMes();
+  else if (screen === 'historial') renderHistorial();
+  else if (screen === 'config') renderConfig();
+}
+function goCurrentWeek(){
+  viewSat = ds(weekSat(todayD()));
+  nav('semana');
+}
+function goCurrentMonth(){
+  viewMk = satMonthKey(ds(weekSat(todayD())));
+  nav('mes');
+}
+function openMonth(mk){
+  viewMk = mk;
+  nav('mes');
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   RESUMO
+   ══════════════════════════════════════════════════════════════════ */
+function renderResumo(){
+  const curSat = ds(weekSat(todayD()));
+  const curMk = satMonthKey(curSat);
+  const curMonth = getMonthView(curMk);
+  document.getElementById('hdr-sub').textContent = curMonth.name + ' ' + curMonth.year;
+
+  // Monthly net savings aggregated across all recorded months
+  const keys = Object.keys(D.months).filter(k => monthHasData(D.months[k])).sort();
+  const byYear = {};
+  let totalReal = 0, totalEst = 0, realCount = 0, estCount = 0;
+
+  for (const k of keys){
+    const m = D.months[k];
+    const y = m.year;
+    if (!byYear[y]) byYear[y] = { real: 0, est: 0, realN: 0, estN: 0, openN: 0, spent: 0 };
+    byYear[y].spent = round2(byYear[y].spent + wksTotal(m) + garSpent(m) + extTotal(m));
+    const net = monthNetValue(m);
+    if (!net){
+      byYear[y].openN++;
+    } else if (!net.isEst){
+      byYear[y].real = round2(byYear[y].real + net.val);
+      byYear[y].realN++;
+      totalReal = round2(totalReal + net.val);
+      realCount++;
+    } else {
+      byYear[y].est = round2(byYear[y].est + net.val);
+      byYear[y].estN++;
+      totalEst = round2(totalEst + net.val);
+      estCount++;
+    }
+  }
+
+  const grandNet = round2(totalReal + totalEst);
+  const hasAnyNet = realCount + estCount > 0;
+  document.getElementById('r-net-total').textContent = hasAnyNet ? fmt(grandNet) : '—';
+  const subParts = [];
+  if (realCount > 0) subParts.push('<span class="hero-pill">' + fmt(totalReal) + ' real (' + plural(realCount,'mes','meses') + ')</span>');
+  if (estCount > 0) subParts.push('<span class="hero-pill">' + fmt(totalEst) + ' est. (' + plural(estCount,'mes','meses') + ')</span>');
+  if (!hasAnyNet) subParts.push('Engade ingresos ou aforro neto en Mes para ver o total');
+  document.getElementById('r-net-sub').innerHTML = subParts.join('');
+
+  // Current week card
+  const wk = (curMonth.weeks || []).find(w => w.start === curSat) || { start: curSat, end: ds(weekFri(pd(curSat))), expenses: [] };
+  const wBal = wkBal(wk), wSp = wkSpent(wk), wBud = wkBudget(wk);
+  const wEl = document.getElementById('r-week-bal');
+  wEl.textContent = fmt(wBal);
+  wEl.className = 'sval ' + (wBal < 0 ? 'neg' : wBal < 8 ? 'amber' : 'pos');
+  document.getElementById('r-week-sub').textContent = fd(wk.start) + '–' + fd(wk.end) + ' · ' + e2s(wSp) + '/' + e2s(wBud) + '€';
+
+  // Current month card
+  const mNet = monthNetValue(curMonth);
+  document.getElementById('r-month-lbl').textContent = curMonth.name + ' ' + curMonth.year;
+  const mvEl = document.getElementById('r-month-val');
+  if (mNet){
+    mvEl.textContent = fmt(mNet.val);
+    mvEl.className = 'sval ' + (mNet.val < 0 ? 'neg' : mNet.val < 200 ? 'amber' : 'pos');
+    document.getElementById('r-month-sub').textContent = mNet.isEst ? 'Estimación neta' : 'Aforro neto real';
+  } else {
+    const spentM = round2(wksTotal(curMonth) + garSpent(curMonth) + extTotal(curMonth));
+    mvEl.textContent = spentM > 0 ? '−' + fmt(spentM, true) : '—';
+    mvEl.className = 'sval ' + (spentM > 0 ? 'neg' : 'mut');
+    document.getElementById('r-month-sub').textContent = spentM > 0 ? 'Gastado (sen ingresos)' : 'Engade ingresos en Mes';
+  }
+
+  // Yearly summary
+  const years = Object.keys(byYear).sort().reverse();
+  const yEl = document.getElementById('r-yearly-list');
+  if (!years.length){
+    yEl.innerHTML = '<div class="empty"><strong>Sen meses rexistrados</strong>Comeza engadindo un gasto ou ingreso.</div>';
+  } else {
+    yEl.innerHTML = years.map(y => {
+      const yd = byYear[y];
+      const tot = round2(yd.real + yd.est);
+      const any = yd.realN + yd.estN > 0;
+      const cls = !any ? 'mut' : tot < 0 ? 'neg' : tot < 500 ? 'amber' : 'pos';
+      const detail = [];
+      if (yd.realN) detail.push(fmt(yd.real) + ' real (' + yd.realN + ')');
+      if (yd.estN) detail.push(fmt(yd.est) + ' est. (' + yd.estN + ')');
+      if (yd.openN) detail.push(plural(yd.openN, 'mes sen pechar', 'meses sen pechar'));
+      return '<div class="list-item clickable" onclick="openHistYear(\'' + esc(y) + '\')">'
+        + '<div class="list-info"><div class="list-name">' + esc(y) + '</div>'
+        + '<div class="list-sub">' + esc(detail.join(' · ') || 'Sen movementos') + '</div></div>'
+        + '<div class="list-amt ' + cls + '">' + (any ? fmt(tot) : '—') + '</div>'
+        + '</div>';
+    }).join('');
+  }
+
+  // Current week expenses
+  document.getElementById('r-week-list-title').textContent = 'Semana actual (' + plural((wk.expenses||[]).length, 'gasto', 'gastos') + ')';
+  const lEl = document.getElementById('r-week-list');
+  if (!wk.expenses || wk.expenses.length === 0){
+    lEl.innerHTML = '<div class="empty" style="padding:14px">Sen gastos rexistrados esta semana.</div>';
+  } else {
+    lEl.innerHTML = wk.expenses.map(e => renderExpenseRow(curMk, wk.start, 'semana', e, true)).join('');
+  }
+
+  renderChart();
+}
+
+function setChartMode(mode){
+  chartMode = mode;
+  document.getElementById('ch-mode-mensual').classList.toggle('active', mode === 'mensual');
+  document.getElementById('ch-mode-acum').classList.toggle('active', mode === 'acum');
+  renderChart();
+}
+
+function renderChart(){
+  const wrap = document.getElementById('chart-container');
+  const leg = document.getElementById('chart-legend');
+  const keys = Object.keys(D.months).filter(k => monthHasData(D.months[k])).sort();
+  const rawPts = keys.map(k => {
+    const m = D.months[k];
+    const net = monthNetValue(m);
+    if (!net) return null;
+    return {
+      key: k,
+      label: m.name.slice(0,3) + ' ' + String(m.year).slice(2),
+      fullLabel: m.name + ' ' + m.year,
+      val: net.val,
+      isEst: net.isEst
+    };
+  }).filter(Boolean);
+
+  if (rawPts.length === 0){
+    wrap.innerHTML = '<div class="empty" style="padding:20px 10px">Engade ingresos ou aforro neto en polo menos 1 mes para ver a gráfica.</div>';
+    leg.innerHTML = '';
+    return;
+  }
+
+  let running = 0;
+  const pts = rawPts.map(p => {
+    running = round2(running + p.val);
+    return Object.assign({}, p, { plotVal: chartMode === 'acum' ? running : p.val });
+  });
+
+  const W = Math.max(320, pts.length * 64 + 60);
+  const H = 190, pl = 52, pr = 18, pt = 24, pb = 34;
+  const iW = W - pl - pr, iH = H - pt - pb;
+  const vals = pts.map(p => p.plotVal);
+  let mn = Math.min(0, ...vals);
+  let mx = Math.max(0, ...vals);
+  if (mn === mx){ mx = mn + 100; }
+  const pad = (mx - mn) * 0.14;
+  mn -= (mn < 0 ? pad : 0);
+  mx += (mx > 0 ? pad : 0);
+  if (mn === mx){ mx = mn + 100; }
+
+  const pyy = v => pt + iH - ((v - mn) / (mx - mn)) * iH;
+  const zeroY = pyy(0);
+  const fmtTick = v => {
+    if (Math.abs(v) >= 1000) return (v/1000).toFixed(1).replace('.',',') + 'k';
+    return Math.round(v) + '';
+  };
+
+  const gridVals = [mn, (mn + mx)/2, mx];
+  let svg = '<div class="chart-tip" id="chart-tip"></div><svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">';
+  svg += gridVals.map(v => {
+    const y = pyy(v).toFixed(1);
+    return '<line x1="' + pl + '" y1="' + y + '" x2="' + (pl + iW) + '" y2="' + y + '" stroke="#e8edf5" stroke-width="1"/>'
+      + '<text x="' + (pl - 7) + '" y="' + y + '" text-anchor="end" dominant-baseline="middle" font-size="10" fill="#7b889e" font-family="JetBrains Mono,monospace">' + fmtTick(v) + '</text>';
+  }).join('');
+  // Zero baseline
+  svg += '<line x1="' + pl + '" y1="' + zeroY.toFixed(1) + '" x2="' + (pl + iW) + '" y2="' + zeroY.toFixed(1) + '" stroke="#c6d0e1" stroke-width="1.2"/>';
+
+  if (chartMode === 'mensual'){
+    const slot = iW / pts.length;
+    const bw = Math.min(36, Math.max(14, slot * 0.56));
+    pts.forEach((p, i) => {
+      const cx = pl + slot * i + slot / 2;
+      const x = cx - bw / 2;
+      const yVal = pyy(p.plotVal);
+      const yTop = Math.min(yVal, zeroY);
+      const h = Math.max(2, Math.abs(zeroY - yVal));
+      const fill = p.plotVal < 0 ? '#dc2626' : (p.isEst ? '#f59e0b' : '#1d4ed8');
+      const op = p.isEst ? '0.82' : '1';
+      svg += '<rect x="' + x.toFixed(1) + '" y="' + yTop.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="5" fill="' + fill + '" fill-opacity="' + op + '" style="cursor:pointer" data-idx="' + i + '" class="ch-hit"/>';
+      const lblY = p.plotVal >= 0 ? yTop - 6 : yTop + h + 12;
+      svg += '<text x="' + cx.toFixed(1) + '" y="' + lblY.toFixed(1) + '" text-anchor="middle" font-size="9.5" font-weight="600" fill="' + fill + '" font-family="JetBrains Mono,monospace">' + fmtTick(p.plotVal) + '</text>';
+      svg += '<text x="' + cx.toFixed(1) + '" y="' + (H - 10) + '" text-anchor="middle" font-size="10" fill="#526077">' + esc(p.label) + '</text>';
+    });
+  } else {
+    const pxx = i => pts.length === 1 ? pl + iW / 2 : pl + 16 + (i / (pts.length - 1)) * (iW - 32);
+    const pD = pts.map((p,i) => (i===0?'M':'L') + pxx(i).toFixed(1) + ',' + pyy(p.plotVal).toFixed(1)).join(' ');
+    if (pts.length > 1){
+      const area = pD + ' L' + pxx(pts.length-1).toFixed(1) + ',' + zeroY.toFixed(1) + ' L' + pxx(0).toFixed(1) + ',' + zeroY.toFixed(1) + ' Z';
+      svg += '<defs><linearGradient id="cGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1d4ed8" stop-opacity=".18"/><stop offset="100%" stop-color="#1d4ed8" stop-opacity=".01"/></linearGradient></defs>';
+      svg += '<path d="' + area + '" fill="url(#cGrad)"/>';
+      svg += '<path d="' + pD + '" fill="none" stroke="#1d4ed8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';
+    }
+    pts.forEach((p, i) => {
+      const cx = pxx(i), cy = pyy(p.plotVal);
+      const fill = p.plotVal < 0 ? '#dc2626' : (p.isEst ? '#b45309' : '#1d4ed8');
+      svg += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="5" fill="' + fill + '" stroke="#fff" stroke-width="2" style="cursor:pointer" data-idx="' + i + '" class="ch-hit"/>';
+      svg += '<text x="' + cx.toFixed(1) + '" y="' + (cy - 10).toFixed(1) + '" text-anchor="middle" font-size="9.5" font-weight="600" fill="' + fill + '" font-family="JetBrains Mono,monospace">' + fmtTick(p.plotVal) + '</text>';
+      svg += '<text x="' + cx.toFixed(1) + '" y="' + (H - 10) + '" text-anchor="middle" font-size="10" fill="#526077">' + esc(p.label) + '</text>';
+    });
+  }
+  svg += '</svg>';
+  wrap.innerHTML = svg;
+
+  // Tooltips
+  const tip = document.getElementById('chart-tip');
+  wrap.querySelectorAll('.ch-hit').forEach(el => {
+    const show = () => {
+      const p = pts[Number(el.dataset.idx)];
+      tip.innerHTML = '<strong>' + esc(p.fullLabel) + '</strong><br>' + fmt(p.plotVal) + ' · ' + (p.isEst ? 'estimado' : 'real') + (chartMode === 'acum' ? ' (acum.)' : '');
+      const rect = el.getBoundingClientRect();
+      const wRect = wrap.getBoundingClientRect();
+      tip.style.left = Math.max(8, Math.min(wRect.width - 140, rect.left - wRect.left + wrap.scrollLeft - 24)) + 'px';
+      tip.style.top = Math.max(4, rect.top - wRect.top - 42) + 'px';
+      tip.classList.add('show');
+    };
+    const hide = () => tip.classList.remove('show');
+    el.addEventListener('mouseenter', show);
+    el.addEventListener('mouseleave', hide);
+    el.addEventListener('click', show);
+  });
+
+  leg.innerHTML = '<span><span class="legend-dot" style="background:#1d4ed8"></span>Real</span>'
+    + '<span><span class="legend-dot" style="background:#f59e0b"></span>Estimado</span>'
+    + '<span><span class="legend-dot" style="background:#dc2626"></span>Negativo</span>';
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   SEMANA
+   ══════════════════════════════════════════════════════════════════ */
+function renderSemana(){
+  const today = todayD();
+  const curSat = ds(weekSat(today));
+  if (!viewSat) viewSat = curSat;
+  const sat = pd(viewSat);
+  const fri = weekFri(sat);
+  const friStr = ds(fri);
+  const mKey = satMonthKey(viewSat);
+  const m = getMonthView(mKey);
+  const wk = (m.weeks || []).find(w => w.start === viewSat) || { start: viewSat, end: friStr, expenses: [] };
+  const isCurrent = viewSat === curSat;
+
+  document.getElementById('w-label').textContent = fd(viewSat) + ' – ' + fd(friStr) + (isCurrent ? ' (actual)' : '');
+  document.getElementById('w-sub-nav').textContent = m.name + ' ' + m.year + (!isCurrent ? ' · Pulsa para volver á actual' : '');
+  document.getElementById('hdr-sub').textContent = m.name + ' ' + m.year;
+
+  // Allow up to 4 weeks ahead for planning
+  const maxSat = ds(addDays(pd(curSat), 28));
+  document.getElementById('w-next').disabled = viewSat >= maxSat;
+
+  const budget = wkBudget(wk), spent = wkSpent(wk), bal = wkBal(wk);
+  const pct = budget > 0 ? Math.min(100, (spent / budget) * 100) : (spent > 0 ? 100 : 0);
+  const cls = pct >= 100 ? 'prog-over' : pct >= 80 ? 'prog-warn' : 'prog-ok';
+  const balCls = bal < 0 ? 'neg' : bal < 8 ? 'amber' : 'pos';
+
+  document.getElementById('w-budget-title').textContent = 'Orzamento · ' + e2s(budget) + ' €' + (wk.budget != null ? ' (personalizado)' : '');
+  document.getElementById('w-budget-reset').classList.toggle('hidden', wk.budget == null);
+  document.getElementById('w-spent').textContent = fmt(spent, true);
+  const rEl = document.getElementById('w-rem');
+  rEl.textContent = fmt(bal);
+  rEl.className = 'amt-lg ' + balCls;
+  const pEl = document.getElementById('w-prog');
+  pEl.style.width = pct + '%';
+  pEl.className = 'prog-fill ' + cls;
+  const dL = isCurrent ? Math.max(0, Math.round((fri - today) / 86400000)) : null;
+  document.getElementById('w-days').textContent = dL !== null
+    ? (dL === 0 ? 'Hoxe é venres — último día desta semana' : 'Quedan ' + plural(dL, 'día', 'días') + ' para o venres')
+    : 'Semana de ' + m.name.toLowerCase() + ' ' + m.year;
+
+  document.getElementById('w-budget-edit').value = e2s(budget);
+  document.getElementById('w-list-title').textContent = 'Gastos (' + (wk.expenses||[]).length + ')';
+  const listEl = document.getElementById('w-list');
+  if (!wk.expenses || wk.expenses.length === 0){
+    listEl.innerHTML = '<div class="empty"><strong>Sen gastos</strong>Toca «+ Engadir» para rexistrar o primeiro.</div>';
+  } else {
+    listEl.innerHTML = wk.expenses.map(e => renderExpenseRow(mKey, wk.start, 'semana', e, true)).join('');
+  }
+}
+
+function changeWeek(dir){
+  const curSat = ds(weekSat(todayD()));
+  const maxSat = ds(addDays(pd(curSat), 28));
+  const next = ds(addDays(pd(viewSat), dir * 7));
+  if (dir > 0 && next > maxSat) return;
+  viewSat = next;
+  renderSemana();
+}
+
+function saveWeekBudget(){
+  const val = parseAmt(document.getElementById('w-budget-edit').value);
+  if (isNaN(val) || val <= 0){ toast('Introduce un orzamento válido (> 0)'); return; }
+  const mKey = satMonthKey(viewSat);
+  const m = ensureMonth(mKey);
+  let wk = m.weeks.find(w => w.start === viewSat);
+  if (!wk){ wk = { start: viewSat, end: ds(weekFri(pd(viewSat))), expenses: [] }; m.weeks.push(wk); m.weeks.sort((a,b)=>a.start.localeCompare(b.start)); }
+  wk.budget = val;
+  markDirtyAndSync();
+  toast('Orzamento da semana gardado');
+}
+function resetWeekBudget(){
+  const mKey = satMonthKey(viewSat);
+  const m = D.months[mKey];
+  const wk = m?.weeks.find(w => w.start === viewSat);
+  if (!wk) return;
+  delete wk.budget;
+  cleanupIfEmpty(mKey);
+  markDirtyAndSync();
+  toast('Restablecido ao orzamento xeral');
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   MES
+   ══════════════════════════════════════════════════════════════════ */
+function renderMes(){
+  const curMk = satMonthKey(ds(weekSat(todayD())));
+  if (!viewMk) viewMk = curMk;
+  const m = getMonthView(viewMk);
+  const isCurrent = viewMk === curMk;
+
+  document.getElementById('m-label').textContent = m.name + ' ' + m.year;
+  document.getElementById('m-sub-nav').textContent = isCurrent ? 'Mes actual' : 'Pulsa para volver ao mes actual';
+  document.getElementById('hdr-sub').textContent = m.name + ' ' + m.year;
+
+  // Allow planning up to 12 months ahead
+  const maxMk = nextMonthKey(nextMonthKey(nextMonthKey(nextMonthKey(nextMonthKey(nextMonthKey(curMk))))));
+  document.getElementById('m-next').disabled = viewMk >= maxMk;
+
+  // Summary card
+  const inc = incTotal(m), ws = wksTotal(m), gs = garSpent(m), ex = extTotal(m), est = estSav(m);
+  document.getElementById('me-income').textContent = inc > 0 ? '+' + fmt(inc, true) : '—';
+  document.getElementById('me-weeks').textContent = ws > 0 ? '−' + fmt(ws, true) : '—';
+  document.getElementById('me-garaxe').textContent = gs > 0 ? '−' + fmt(gs, true) : '—';
+  document.getElementById('me-extras').textContent = ex > 0 ? '−' + fmt(ex, true) : '—';
+  const tEl = document.getElementById('me-total');
+  const estCard = document.getElementById('m-est-card');
+  const badge = document.getElementById('m-status-badge');
+
+  if (m.aforro != null){
+    badge.innerHTML = '<span class="badge badge-green">Pechado</span>';
+  } else if (inc > 0){
+    badge.innerHTML = '<span class="badge badge-amber">Estimado</span>';
+  } else {
+    badge.innerHTML = '<span class="badge badge-gray">Aberto</span>';
+  }
+
+  if (inc > 0){
+    tEl.textContent = fmt(est);
+    tEl.className = 'amt-md ' + (est < 0 ? 'neg' : est < 200 ? 'amber' : 'pos');
+    estCard.className = 'est-card ' + (est < 0 ? 'est-bad' : est < 200 ? 'est-warn' : 'est-ok');
+  } else {
+    tEl.textContent = '—';
+    tEl.className = 'amt-md mut';
+    estCard.className = 'est-card';
+  }
+
+  const diffRow = document.getElementById('me-diff-row');
+  if (m.aforro != null && inc > 0){
+    const diff = round2(m.aforro - est);
+    diffRow.classList.remove('hidden');
+    const dEl = document.getElementById('me-diff');
+    dEl.textContent = (diff > 0 ? '+' : '') + fmt(diff);
+    dEl.className = 'amt-xs ' + (diff < 0 ? 'neg' : diff > 0 ? 'pos' : 'mut');
+  } else {
+    diffRow.classList.add('hidden');
+  }
+
+  // Incomes
+  const prevMk = prevMonthKey(viewMk);
+  const prevIncs = D.months[prevMk]?.incomes || [];
+  document.getElementById('m-copy-inc-btn').classList.toggle('hidden', !(m.incomes.length === 0 && prevIncs.length > 0));
+  const incEl = document.getElementById('m-income-list');
+  if (m.incomes.length === 0){
+    incEl.innerHTML = '<div class="mut" style="font-size:12.5px;padding:4px 0">Engade nómina ou outros ingresos deste mes.</div>';
+  } else {
+    incEl.innerHTML = m.incomes.map(i => renderExpenseRow(viewMk, '', 'ingreso', i, false)).join('');
+  }
+  document.getElementById('m-income-total').textContent = fmt(inc, true);
+
+  // Real savings
+  const afInp = document.getElementById('m-aforro-input');
+  afInp.value = m.aforro != null ? e2s(m.aforro) : '';
+  document.getElementById('m-af-clear-btn').classList.toggle('hidden', m.aforro == null);
+  document.getElementById('m-af-use-est-btn').classList.toggle('hidden', !(inc > 0 && m.aforro == null));
+  document.getElementById('m-aforro-note').textContent = m.aforro != null
+    ? 'Gardado: ' + fmt(m.aforro)
+    : (inc > 0 ? 'Estimación actual: ' + fmt(est) : 'Engade ingresos para calcular a estimación');
+
+  // Weeks
+  const curSat = ds(weekSat(todayD()));
+  const weeks = m.weeks || [];
+  const wEl = document.getElementById('m-weeks-list');
+  const expectedWeeks = generateWeeksForMonth(m.year, m.month);
+  const missingWeek = expectedWeeks.find(ew => !weeks.some(w => w.start === ew.start));
+  const addBtn = document.getElementById('m-add-week-btn');
+  addBtn.disabled = !missingWeek && weeks.length >= 6;
+  addBtn.textContent = missingWeek ? '+ Restaurar ' + fd(missingWeek.start) : '+ Semana';
+
+  if (weeks.length === 0){
+    wEl.innerHTML = '<div class="empty">Sen semanas rexistradas. Pulsa «+ Restaurar».</div>';
+  } else {
+    wEl.innerHTML = weeks.map((w, i) => {
+      const sp = wkSpent(w), bud = wkBudget(w), bal = wkBal(w);
+      const pct = bud > 0 ? Math.min(100, (sp / bud) * 100) : (sp > 0 ? 100 : 0);
+      const barCol = pct >= 100 ? 'var(--red)' : pct >= 80 ? 'var(--amber)' : 'var(--green)';
+      const balCls = bal < 0 ? 'neg' : bal < 8 ? 'amber' : 'pos';
+      const isOpen = !!expandedWeeks[w.start];
+      const isCur = w.start === curSat;
+
+      const expRows = (w.expenses||[]).length === 0
+        ? '<div class="mut" style="font-size:12px;padding:4px 0 6px">Sen gastos esta semana</div>'
+        : w.expenses.map(e => renderExpenseRow(viewMk, w.start, 'semana', e, true)).join('');
+
+      return '<div class="week-block' + (isCur ? ' current' : '') + '">'
+        + '<div class="week-hdr" onclick="toggleWeek(\'' + esc(w.start) + '\')">'
+        + '<div>'
+        + '<div class="week-title-row"><span class="week-name">Semana ' + (i+1) + '</span>' + (isCur ? '<span class="badge badge-blue">Actual</span>' : '') + (w.budget != null ? '<span class="badge badge-gray">' + e2s(bud) + '€</span>' : '') + '</div>'
+        + '<div class="week-meta">' + fd(w.start) + '–' + fd(w.end) + ' · ' + plural((w.expenses||[]).length, 'gasto', 'gastos') + ' · Gastado ' + e2s(sp) + '€</div>'
+        + '</div>'
+        + '<div class="week-right"><span class="amt-xs ' + balCls + '">' + fmt(bal) + '</span>'
+        + '<svg class="week-chev' + (isOpen ? ' open' : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg></div>'
+        + '</div>'
+        + '<div class="week-prog"><div style="width:' + pct + '%;background:' + barCol + '"></div></div>'
+        + (isOpen
+          ? '<div class="week-detail open">'
+            + '<div class="wsec-label">Gastos (toca para editar)</div>' + expRows
+            + '<div class="wsec-label">Engadir gasto rápido</div>'
+            + '<div class="add-row">'
+            + '<input id="an-' + esc(w.start) + '" class="add-inp add-inp-note" type="text" placeholder="Nota..." onkeydown="if(event.key===\'Enter\')inlineAdd(\'' + esc(viewMk) + '\',\'' + esc(w.start) + '\')">'
+            + '<input id="aa-' + esc(w.start) + '" class="add-inp add-inp-amt" type="text" inputmode="decimal" placeholder="0,00" onkeydown="if(event.key===\'Enter\')inlineAdd(\'' + esc(viewMk) + '\',\'' + esc(w.start) + '\')">'
+            + '<button class="add-btn" type="button" onclick="inlineAdd(\'' + esc(viewMk) + '\',\'' + esc(w.start) + '\')">+</button>'
+            + '</div>'
+            + '<div class="wsec-label">Orzamento desta semana (€)</div>'
+            + '<div class="add-row">'
+            + '<input id="mb-' + esc(w.start) + '" class="add-inp" style="flex:1;font-family:var(--mono)" type="text" inputmode="decimal" value="' + e2s(bud) + '">'
+            + '<button class="btn-xs" type="button" style="padding:9px 12px" onclick="saveWeekBudgetMes(\'' + esc(viewMk) + '\',\'' + esc(w.start) + '\')">Gardar</button>'
+            + (w.budget != null ? '<button class="btn-xs ghost" type="button" style="padding:9px 10px" onclick="resetWeekBudgetMes(\'' + esc(viewMk) + '\',\'' + esc(w.start) + '\')">Xeral</button>' : '')
+            + '</div>'
+            + '<div class="wsec-label">Datas da semana</div>'
+            + '<div class="fgrid-2">'
+            + '<input id="wd-s-' + i + '" class="add-inp" type="date" value="' + esc(w.start) + '">'
+            + '<input id="wd-e-' + i + '" class="add-inp" type="date" value="' + esc(w.end) + '">'
+            + '</div>'
+            + '<div class="btn-row mt-8">'
+            + '<button class="btn btn-sec" style="padding:8px;font-size:12px" type="button" onclick="saveWeekDates(' + i + ')">Gardar datas</button>'
+            + '<button class="btn btn-danger" style="padding:8px;font-size:12px" type="button" onclick="requestRemoveWeek(' + i + ')">Eliminar semana</button>'
+            + '</div>'
+            + '</div>'
+          : '')
+        + '</div>';
+    }).join('');
+  }
+
+  // Garaxe
+  const gBud = garBudget(m), gSp = garSpent(m), gBal = garBal(m);
+  const gPct = gBud > 0 ? Math.min(100, (gSp / gBud) * 100) : (gSp > 0 ? 100 : 0);
+  const gBalCls = gBal < 0 ? 'neg' : gBal < 5 ? 'amber' : 'pos';
+  const gCls = gPct >= 100 ? 'prog-over' : gPct >= 80 ? 'prog-warn' : 'prog-ok';
+  document.getElementById('m-garaxe-title').textContent = 'Garaxe · ' + e2s(gBud) + ' €' + (m.garaxe?.budget != null ? ' (propio)' : '');
+  document.getElementById('m-garaxe-sub').textContent = 'Gastado ' + fmt(gSp, true) + ' de ' + e2s(gBud) + ' €';
+  const gBalEl = document.getElementById('m-garaxe-bal');
+  gBalEl.textContent = fmt(gBal);
+  gBalEl.className = 'amt-md ' + gBalCls;
+  const gProg = document.getElementById('m-garaxe-prog');
+  gProg.style.width = gPct + '%';
+  gProg.className = 'prog-fill ' + gCls;
+  const gList = document.getElementById('m-garaxe-list');
+  gList.innerHTML = (m.garaxe?.expenses||[]).length === 0
+    ? '<div class="mut" style="font-size:12.5px;padding-top:4px">Sen gastos de garaxe.</div>'
+    : m.garaxe.expenses.map(e => renderExpenseRow(viewMk, '', 'garaxe', e, false)).join('');
+
+  // Extras
+  const xList = document.getElementById('m-extras-list');
+  xList.innerHTML = (m.extras||[]).length === 0
+    ? '<div class="mut" style="font-size:12.5px;padding:4px 0">Sen gastos extra.</div>'
+    : m.extras.map(e => renderExpenseRow(viewMk, '', 'extra', e, false)).join('');
+}
+
+function toggleWeek(satStr){
+  expandedWeeks[satStr] = !expandedWeeks[satStr];
+  renderMes();
+  // Intentionally do NOT auto-focus inputs here so mobile keyboard doesn't jump open while browsing
+}
+function changeMonth(dir){
+  const curMk = satMonthKey(ds(weekSat(todayD())));
+  const maxMk = nextMonthKey(nextMonthKey(nextMonthKey(nextMonthKey(nextMonthKey(nextMonthKey(curMk))))));
+  const nk = dir > 0 ? nextMonthKey(viewMk) : prevMonthKey(viewMk);
+  if (dir > 0 && nk > maxMk) return;
+  viewMk = nk;
+  renderMes();
+}
+function copyPrevIncomes(){
+  const prevMk = prevMonthKey(viewMk);
+  const prevIncs = D.months[prevMk]?.incomes || [];
+  if (!prevIncs.length) return;
+  const m = ensureMonth(viewMk);
+  for (const i of prevIncs) m.incomes.push({ id: uid(), name: i.name, a: i.a });
+  markDirtyAndSync();
+  toast('Ingresos copiados de ' + D.months[prevMk].name);
+}
+function saveAforro(){
+  const raw = document.getElementById('m-aforro-input').value.trim();
+  if (!raw){
+    clearAforro();
+    return;
+  }
+  const v = parseAmt(raw);
+  if (isNaN(v)){ toast('Introduce un importe válido (podes usar negativos)'); return; }
+  const m = ensureMonth(viewMk);
+  m.aforro = v;
+  markDirtyAndSync();
+  toast('Aforro neto do mes gardado');
+}
+function clearAforro(){
+  if (!D.months[viewMk]) return;
+  D.months[viewMk].aforro = null;
+  cleanupIfEmpty(viewMk);
+  markDirtyAndSync();
+  toast('Aforro neto eliminado (volves á estimación)');
+}
+function useEstAsAforro(){
+  const m = getMonthView(viewMk);
+  if (incTotal(m) <= 0) return;
+  document.getElementById('m-aforro-input').value = e2s(estSav(m));
+  saveAforro();
+}
+
+function inlineAdd(mKey, wStart){
+  const noteEl = document.getElementById('an-' + wStart);
+  const amtEl = document.getElementById('aa-' + wStart);
+  if (!noteEl || !amtEl) return;
+  const amt = parseAmt(amtEl.value);
+  if (isNaN(amt) || amt <= 0){ toast('Introduce un importe válido (> 0)'); amtEl.focus(); return; }
+  const m = ensureMonth(mKey);
+  let w = m.weeks.find(x => x.start === wStart);
+  if (!w){ w = { start: wStart, end: ds(weekFri(pd(wStart))), expenses: [] }; m.weeks.push(w); m.weeks.sort((a,b)=>a.start.localeCompare(b.start)); }
+  w.expenses.push({ id: uid(), a: amt, n: noteEl.value.trim(), d: defaultDateForWeek(w) });
+  expandedWeeks[wStart] = true;
+  markDirtyAndSync();
+  toast('Gasto engadido');
+}
+function defaultDateForWeek(w){
+  const t = todayStr();
+  if (t >= w.start && t <= w.end) return t;
+  return w.start;
+}
+
+function saveWeekBudgetMes(mKey, wStart){
+  const el = document.getElementById('mb-' + wStart);
+  if (!el) return;
+  const v = parseAmt(el.value);
+  if (isNaN(v) || v <= 0){ toast('Importe inválido'); return; }
+  const m = ensureMonth(mKey);
+  const w = m.weeks.find(x => x.start === wStart);
+  if (!w) return;
+  w.budget = v;
+  expandedWeeks[wStart] = true;
+  markDirtyAndSync();
+  toast('Orzamento da semana actualizado');
+}
+function resetWeekBudgetMes(mKey, wStart){
+  const m = D.months[mKey];
+  const w = m?.weeks.find(x => x.start === wStart);
+  if (!w) return;
+  delete w.budget;
+  cleanupIfEmpty(mKey);
+  expandedWeeks[wStart] = true;
+  markDirtyAndSync();
+  toast('Restablecido ao orzamento xeral');
+}
+
+function addOrRestoreWeek(){
+  const m = ensureMonth(viewMk);
+  const expected = generateWeeksForMonth(m.year, m.month);
+  const missing = expected.find(ew => !m.weeks.some(w => w.start === ew.start));
+  if (missing){
+    m.weeks.push(missing);
+    m.weeks.sort((a,b) => a.start.localeCompare(b.start));
+    expandedWeeks[missing.start] = true;
+    markDirtyAndSync();
+    toast('Semana restaurada: ' + fd(missing.start) + '–' + fd(missing.end));
+    return;
+  }
+  const last = m.weeks[m.weeks.length - 1];
+  const newSat = last ? addDays(pd(last.start), 7) : weekSat(new Date(m.year, m.month-1, 1, 12, 0, 0));
+  const newW = { start: ds(newSat), end: ds(weekFri(newSat)), expenses: [] };
+  m.weeks.push(newW);
+  m.weeks.sort((a,b) => a.start.localeCompare(b.start));
+  expandedWeeks[newW.start] = true;
+  markDirtyAndSync();
+  toast('Semana engadida: ' + fd(newW.start) + '–' + fd(newW.end));
+}
+
+function saveWeekDates(idx){
+  const m = D.months[viewMk] || ensureMonth(viewMk);
+  const w = m.weeks[idx];
+  if (!w) return;
+  const ns = document.getElementById('wd-s-' + idx).value;
+  const ne = document.getElementById('wd-e-' + idx).value;
+  if (!ns || !ne || ns >= ne){ toast('Introduce datas válidas'); return; }
+  if (pd(ns).getDay() !== 6){ toast('O inicio debe ser sábado'); return; }
+  if (pd(ne).getDay() !== 5){ toast('O fin debe ser venres'); return; }
+  // Check overlap across current AND adjacent months
+  const checkKeys = [prevMonthKey(viewMk), viewMk, nextMonthKey(viewMk)];
+  for (const ck of checkKeys){
+    const cm = D.months[ck];
+    if (!cm) continue;
+    const hit = cm.weeks.some((ow, oi) => {
+      if (ck === viewMk && oi === idx) return false;
+      return ns <= ow.end && ne >= ow.start;
+    });
+    if (hit){ toast('As datas solapan con outra semana (' + cm.name + ')'); return; }
+  }
+  const oldStart = w.start;
+  w.start = ns; w.end = ne;
+  delete expandedWeeks[oldStart];
+  expandedWeeks[ns] = true;
+  m.weeks.sort((a,b) => a.start.localeCompare(b.start));
+  markDirtyAndSync();
+  const days = Math.round((pd(ne) - pd(ns)) / 86400000) + 1;
+  toast(days === 7 ? 'Datas actualizadas' : 'Datas actualizadas (' + days + ' días)');
+}
+
+function requestRemoveWeek(idx){
+  const m = getMonthView(viewMk);
+  const w = m.weeks[idx];
+  if (!w) return;
+  if (m.weeks.length <= 1){ toast('Debe quedar polo menos 1 semana'); return; }
+  const count = (w.expenses || []).length;
+  const doDel = () => {
+    const rm = ensureMonth(viewMk);
+    delete expandedWeeks[w.start];
+    rm.weeks.splice(idx, 1);
+    cleanupIfEmpty(viewMk);
+    markDirtyAndSync();
+    toast('Semana eliminada');
+  };
+  if (count === 0){ doDel(); return; }
+  showConfirm(
+    'Eliminar semana?',
+    'A semana ' + fd(w.start) + '–' + fd(w.end) + ' ten ' + plural(count, 'gasto', 'gastos') + '. Queres eliminala igualmente?',
+    'Eliminar',
+    doDel
+  );
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   SHARED EXPENSE ROW + EDIT / UNDO DELETE
+   ══════════════════════════════════════════════════════════════════ */
+function renderExpenseRow(mKey, wStart, cat, item, showDay){
+  const isInc = cat === 'ingreso';
+  const isExtra = cat === 'extra';
+  const title = isInc ? (item.name || 'Ingreso')
+    : isExtra ? (item.name || 'Gasto extra')
+    : (item.n || (cat === 'garaxe' ? 'Garaxe' : '<span class="mut2">Sen descrición</span>'));
+  const titleHtml = (isInc || isExtra || item.n) ? esc(isInc || isExtra ? (item.name || (isInc?'Ingreso':'Gasto extra')) : item.n) : title;
+  const subParts = [];
+  if (isExtra && item.n) subParts.push(esc(item.n));
+  if (showDay && item.d) subParts.push(esc(fdFull(item.d)));
+  else if (!showDay && item.d) subParts.push(esc(fd(item.d)));
+
+  const amtCls = isInc ? 'blue' : 'neg';
+  const prefix = isInc ? '+' : '−';
+  const payload = esc(JSON.stringify({ mKey, wStart, cat, id: item.id }));
+
+  return '<div class="list-item clickable" data-edit="' + payload + '" onclick="openEditFromEl(this)">'
+    + '<div class="list-info">'
+    + '<div class="list-name">' + titleHtml + '</div>'
+    + (subParts.length ? '<div class="list-sub">' + subParts.join(' · ') + '</div>' : '')
+    + '</div>'
+    + '<div class="list-amt ' + amtCls + '">' + prefix + e2s(item.a) + '€</div>'
+    + '<button class="icon-del" type="button" aria-label="Eliminar" data-del="' + payload + '" onclick="event.stopPropagation();deleteFromEl(this)">'
+    + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6m5 0V4a1 1 0 011-1h2a1 1 0 011 1v2"/></svg>'
+    + '</button>'
+    + '</div>';
+}
+
+function openEditFromEl(el){
+  try {
+    const info = JSON.parse(el.dataset.edit);
+    openEntryModal(info.cat, info);
+  } catch (e) {}
+}
+function deleteFromEl(el){
+  try {
+    const info = JSON.parse(el.dataset.del);
+    deleteEntryWithUndo(info.mKey, info.wStart, info.cat, info.id);
+  } catch (e) {}
+}
+
+function deleteEntryWithUndo(mKey, wStart, cat, id){
+  const m = D.months[mKey];
+  if (!m) return;
+  let removed = null, idx = -1, arr = null;
+  if (cat === 'semana'){
+    const w = m.weeks.find(x => x.start === wStart);
+    if (!w) return;
+    arr = w.expenses;
+  } else if (cat === 'garaxe'){
+    arr = m.garaxe?.expenses;
+  } else if (cat === 'extra'){
+    arr = m.extras;
+  } else if (cat === 'ingreso'){
+    arr = m.incomes;
+  }
+  if (!arr) return;
+  idx = arr.findIndex(x => x.id === id);
+  if (idx < 0) return;
+  removed = arr.splice(idx, 1)[0];
+  cleanupIfEmpty(mKey);
+  markDirtyAndSync();
+  toast('Eliminado (' + fmt(removed.a, true) + ')', () => {
+    const rm = ensureMonth(mKey);
+    let targetArr = null;
+    if (cat === 'semana'){
+      let w = rm.weeks.find(x => x.start === wStart);
+      if (!w){ w = { start: wStart, end: ds(weekFri(pd(wStart))), expenses: [] }; rm.weeks.push(w); rm.weeks.sort((a,b)=>a.start.localeCompare(b.start)); }
+      targetArr = w.expenses;
+    } else if (cat === 'garaxe') targetArr = rm.garaxe.expenses;
+    else if (cat === 'extra') targetArr = rm.extras;
+    else if (cat === 'ingreso') targetArr = rm.incomes;
+    targetArr.splice(Math.min(idx, targetArr.length), 0, removed);
+    markDirtyAndSync();
+  });
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   ENTRY MODAL (ADD & EDIT)
+   ══════════════════════════════════════════════════════════════════ */
+let emState = { mode: 'semana', edit: null };
+
+function openEntryModal(mode, editInfo = null){
+  emState.edit = editInfo;
+  emState.mode = mode || (screen === 'mes' ? 'semana' : 'semana');
+
+  const isEdit = !!editInfo;
+  document.getElementById('em-cat-wrap').classList.toggle('hidden', isEdit);
+  document.getElementById('em-del-btn').classList.toggle('hidden', !isEdit);
+
+  const curSat = ds(weekSat(todayD()));
+  const targetMk = isEdit ? editInfo.mKey : (screen === 'mes' ? viewMk : (screen === 'semana' ? satMonthKey(viewSat || curSat) : satMonthKey(curSat)));
+  const m = getMonthView(targetMk);
+
+  // Fill week dropdown
+  const wkSel = document.getElementById('em-week');
+  const weeks = m.weeks || [];
+  wkSel.innerHTML = weeks.map((w, i) => '<option value="' + esc(w.start) + '">Semana ' + (i+1) + ' (' + fd(w.start) + '–' + fd(w.end) + ')</option>').join('');
+  const preferredSat = isEdit ? editInfo.wStart : (screen === 'semana' && viewSat ? viewSat : (weeks.find(w => w.start === curSat)?.start || weeks[0]?.start || curSat));
+  if (preferredSat && !Array.from(wkSel.options).some(o => o.value === preferredSat)){
+    const opt = document.createElement('option');
+    opt.value = preferredSat;
+    opt.textContent = fd(preferredSat) + '–' + fd(ds(weekFri(pd(preferredSat))));
+    wkSel.appendChild(opt);
+  }
+  if (preferredSat) wkSel.value = preferredSat;
+
+  if (isEdit){
+    let item = null;
+    const rm = D.months[editInfo.mKey];
+    if (rm){
+      if (editInfo.cat === 'semana') item = rm.weeks.find(w=>w.start===editInfo.wStart)?.expenses.find(e=>e.id===editInfo.id);
+      else if (editInfo.cat === 'garaxe') item = rm.garaxe?.expenses.find(e=>e.id===editInfo.id);
+      else if (editInfo.cat === 'extra') item = rm.extras?.find(e=>e.id===editInfo.id);
+      else if (editInfo.cat === 'ingreso') item = rm.incomes?.find(e=>e.id===editInfo.id);
+    }
+    if (!item) return;
+    document.getElementById('em-amount').value = e2s(item.a);
+    document.getElementById('em-date').value = item.d || '';
+    document.getElementById('em-name').value = item.name || '';
+    document.getElementById('em-note').value = item.n || '';
+  } else {
+    document.getElementById('em-amount').value = '';
+    document.getElementById('em-date').value = (targetMk === satMonthKey(curSat)) ? todayStr() : '';
+    document.getElementById('em-name').value = '';
+    document.getElementById('em-note').value = '';
+  }
+
+  emState.targetMk = targetMk;
+  setEntryMode(emState.mode);
+  openModal('entry-overlay');
+  setTimeout(() => document.getElementById('em-amount').focus(), 220);
+}
+
+function setEntryMode(mode){
+  emState.mode = mode;
+  document.querySelectorAll('#em-cat-wrap .chip').forEach(c => c.classList.toggle('sel', c.dataset.cat === mode));
+  const titlesAdd = { semana:'Novo gasto semanal', garaxe:'Novo gasto Garaxe', extra:'Novo gasto extra', ingreso:'Novo ingreso' };
+  const titlesEdit = { semana:'Editar gasto semanal', garaxe:'Editar gasto Garaxe', extra:'Editar gasto extra', ingreso:'Editar ingreso' };
+  document.getElementById('em-title').textContent = (emState.edit ? titlesEdit : titlesAdd)[mode] || 'Movemento';
+
+  const showName = mode === 'extra' || mode === 'ingreso';
+  document.getElementById('em-name-wrap').classList.toggle('hidden', !showName);
+  document.getElementById('em-name-lbl').textContent = mode === 'ingreso' ? 'Concepto' : 'Nome do gasto';
+  document.getElementById('em-name').placeholder = mode === 'ingreso' ? 'Ex: Nómina, Horas extras...' : 'Ex: Dentista, Seguro, Voos...';
+  document.getElementById('em-note-wrap').classList.toggle('hidden', mode === 'ingreso');
+  document.getElementById('em-week-wrap').classList.toggle('hidden', mode !== 'semana');
+}
+
+function submitEntryModal(){
+  const amt = parseAmt(document.getElementById('em-amount').value);
+  if (isNaN(amt) || amt <= 0){ toast('Introduce un importe válido (> 0)'); return; }
+  const mode = emState.mode;
+  const name = document.getElementById('em-name').value.trim();
+  const note = document.getElementById('em-note').value.trim();
+  const dateVal = document.getElementById('em-date').value || '';
+  const selectedSat = document.getElementById('em-week').value;
+
+  if (emState.edit){
+    const { mKey, wStart, cat, id } = emState.edit;
+    const m = ensureMonth(mKey);
+    if (cat === 'semana'){
+      const oldW = m.weeks.find(w => w.start === wStart);
+      if (!oldW) return;
+      const idx = oldW.expenses.findIndex(e => e.id === id);
+      if (idx < 0) return;
+      const updated = Object.assign({}, oldW.expenses[idx], { a: amt, n: note });
+      if (dateVal) updated.d = dateVal; else delete updated.d;
+      if (selectedSat && selectedSat !== wStart){
+        oldW.expenses.splice(idx, 1);
+        let newW = m.weeks.find(w => w.start === selectedSat);
+        if (!newW){ newW = { start: selectedSat, end: ds(weekFri(pd(selectedSat))), expenses: [] }; m.weeks.push(newW); m.weeks.sort((a,b)=>a.start.localeCompare(b.start)); }
+        newW.expenses.push(updated);
+      } else {
+        oldW.expenses[idx] = updated;
+      }
+    } else if (cat === 'garaxe'){
+      const e = m.garaxe.expenses.find(x => x.id === id);
+      if (!e) return;
+      e.a = amt; e.n = note; if (dateVal) e.d = dateVal; else delete e.d;
+    } else if (cat === 'extra'){
+      const e = m.extras.find(x => x.id === id);
+      if (!e) return;
+      e.a = amt; e.name = name || 'Gasto extra'; e.n = note; if (dateVal) e.d = dateVal; else delete e.d;
+    } else if (cat === 'ingreso'){
+      const i = m.incomes.find(x => x.id === id);
+      if (!i) return;
+      i.a = amt; i.name = name || 'Ingreso'; if (dateVal) i.d = dateVal; else delete i.d;
+    }
+    closeModal('entry-overlay');
+    markDirtyAndSync();
+    toast('Cambios gardados');
+    return;
+  }
+
+  // Add new
+  const mk = mode === 'semana' && selectedSat ? satMonthKey(selectedSat) : emState.targetMk;
+  const m = ensureMonth(mk);
+  const obj = { id: uid(), a: amt };
+  if (dateVal) obj.d = dateVal;
+
+  if (mode === 'semana'){
+    const sat = selectedSat || ds(weekSat(todayD()));
+    let w = m.weeks.find(x => x.start === sat);
+    if (!w){ w = { start: sat, end: ds(weekFri(pd(sat))), expenses: [] }; m.weeks.push(w); m.weeks.sort((a,b)=>a.start.localeCompare(b.start)); }
+    obj.n = note;
+    w.expenses.push(obj);
+  } else if (mode === 'garaxe'){
+    obj.n = note;
+    m.garaxe.expenses.push(obj);
+  } else if (mode === 'extra'){
+    obj.name = name || 'Gasto extra';
+    obj.n = note;
+    m.extras.push(obj);
+  } else if (mode === 'ingreso'){
+    obj.name = name || 'Ingreso';
+    m.incomes.push(obj);
+  }
+
+  closeModal('entry-overlay');
+  markDirtyAndSync();
+  toast('Movemento engadido');
+}
+
+function deleteFromEntryModal(){
+  if (!emState.edit) return;
+  const { mKey, wStart, cat, id } = emState.edit;
+  closeModal('entry-overlay');
+  deleteEntryWithUndo(mKey, wStart, cat, id);
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   HISTORIAL
+   ══════════════════════════════════════════════════════════════════ */
+function openHistYear(y){
+  histYear = y;
+  nav('historial');
+}
+function renderHistorial(){
+  const keys = Object.keys(D.months).filter(k => monthHasData(D.months[k])).sort().reverse();
+  const years = [...new Set(keys.map(k => String(D.months[k].year)))].sort().reverse();
+  if (histYear !== 'all' && !years.includes(histYear)) histYear = 'all';
+
+  document.getElementById('hist-year-chips').innerHTML =
+    '<button class="chip' + (histYear === 'all' ? ' sel' : '') + '" type="button" onclick="histYear=\'all\';renderHistorial()">Todos</button>'
+    + years.map(y => '<button class="chip' + (histYear === y ? ' sel' : '') + '" type="button" onclick="histYear=\'' + esc(y) + '\';renderHistorial()">' + esc(y) + '</button>').join('');
+
+  const q = (document.getElementById('hist-search').value || '').trim().toLowerCase();
+  const filtered = keys.filter(k => {
+    const m = D.months[k];
+    if (histYear !== 'all' && String(m.year) !== histYear) return false;
+    if (!q) return true;
+    const hay = [
+      m.name, String(m.year),
+      ...(m.incomes||[]).map(i => i.name),
+      ...(m.garaxe?.expenses||[]).map(e => 'garaxe ' + e.n),
+      ...(m.extras||[]).map(e => e.name + ' ' + e.n),
+      ...(m.weeks||[]).flatMap(w => (w.expenses||[]).map(e => e.n))
+    ].join(' ').toLowerCase();
+    return hay.includes(q);
+  });
+
+  let sumNet = 0, anyNet = false;
+  for (const k of filtered){
+    const net = monthNetValue(D.months[k]);
+    if (net){ sumNet = round2(sumNet + net.val); anyNet = true; }
+  }
+  document.getElementById('hist-summary-badge').innerHTML = anyNet
+    ? '<span class="badge ' + (sumNet < 0 ? 'badge-red' : 'badge-green') + '">Neto: ' + fmt(sumNet) + '</span>'
+    : '';
+  document.getElementById('hist-list-title').textContent = plural(filtered.length, 'mes atopado', 'meses atopados');
+
+  const el = document.getElementById('hist-list');
+  if (!filtered.length){
+    el.innerHTML = '<div class="empty">Non hai meses que coincidan co filtro.</div>';
+    return;
+  }
+
+  el.innerHTML = filtered.map(k => {
+    const m = D.months[k];
+    const wSp = wksTotal(m), gSp = garSpent(m), ex = extTotal(m), inc = incTotal(m), est = estSav(m);
+    const totalSp = round2(wSp + gSp + ex);
+    const isOpen = !!expandedHist[k] || !!q;
+    const net = monthNetValue(m);
+
+    const extRows = (m.extras||[]).map(e =>
+      '<div class="sumrow" style="padding-left:12px"><span class="mut" style="font-size:12px">• ' + esc(e.name) + (e.n ? ' · ' + esc(e.n) : '') + '</span><span class="amt-xs neg">−' + e2s(e.a) + '€</span></div>'
+    ).join('');
+
+    let rightHtml = '<div class="amt-sm neg">−' + e2s(totalSp) + '€</div><div class="mut2" style="font-size:10.5px">Gastado</div>';
+    if (net){
+      rightHtml = '<div class="amt-sm ' + (net.val < 0 ? 'neg' : net.isEst ? 'amber' : 'pos') + '">' + fmt(net.val) + '</div>'
+        + '<div class="mut2" style="font-size:10.5px">' + (net.isEst ? 'Estimado' : 'Neto real') + '</div>';
+    }
+
+    return '<div class="hrow">'
+      + '<div class="hrow-hdr" onclick="expandedHist[\'' + esc(k) + '\']=!expandedHist[\'' + esc(k) + '\'];renderHistorial()">'
+      + '<div><div style="font-size:15px;font-weight:800">' + esc(m.name + ' ' + m.year) + '</div>'
+      + '<div class="mut" style="font-size:11.5px;margin-top:2px">' + plural((m.weeks||[]).length,'semana','semanas') + ' · Gastado ' + e2s(totalSp) + '€</div></div>'
+      + '<div class="text-right">' + rightHtml + '</div>'
+      + '</div>'
+      + (isOpen
+        ? '<div class="hrow-det open">'
+          + (inc > 0 ? '<div class="sumrow"><span class="mut">Ingresos</span><span class="amt-xs blue">+' + e2s(inc) + '€</span></div>' : '')
+          + '<div class="sumrow"><span class="mut">Gastos semanais</span><span class="amt-xs neg">−' + e2s(wSp) + '€</span></div>'
+          + '<div class="sumrow"><span class="mut">Garaxe (límite ' + e2s(garBudget(m)) + '€)</span><span class="amt-xs ' + (gSp > garBudget(m) ? 'neg' : 'pos') + '">−' + e2s(gSp) + '€</span></div>'
+          + (ex > 0 ? '<div class="sumrow"><span class="mut">Extras</span><span class="amt-xs neg">−' + e2s(ex) + '€</span></div>' + extRows : '')
+          + (inc > 0 ? '<div class="sumrow total"><span>Estimación neta</span><span class="amt-xs ' + (est < 0 ? 'neg' : 'pos') + '">' + fmt(est) + '</span></div>' : '')
+          + (m.aforro != null ? '<div class="sumrow total"><span>Aforro neto real</span><span class="amt-xs ' + (m.aforro < 0 ? 'neg' : 'pos') + '">' + fmt(m.aforro) + '</span></div>' : '')
+          + '<button class="btn btn-sec mt-8" style="padding:8px;font-size:12.5px" type="button" onclick="openMonth(\'' + esc(k) + '\')">Abrir mes en detalle →</button>'
+          + '</div>'
+        : '')
+      + '</div>';
+  }).join('');
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   CONFIGURACIÓN & DRIVE BACKUPS
+   ══════════════════════════════════════════════════════════════════ */
+function renderConfig(){
+  document.getElementById('cfg-weekly').textContent = e2s(D.settings.weeklyBudget) + ' €';
+  document.getElementById('cfg-garage').textContent = e2s(D.settings.garageBudget) + ' €';
+  document.getElementById('cfg-rev').textContent = isDemo ? 'Demo' : ('Rev ' + lastSyncedRev);
+  document.getElementById('cfg-rev-sub').textContent = isDemo ? 'Non conectado a Drive' : ('Última sync: ' + relTime(lastSyncedAt));
+  try {
+    const raw = localStorage.getItem(CACHE_KEY) || '';
+    const sz = new Blob([raw]).size;
+    document.getElementById('cfg-size').textContent = isDemo ? '0 B' : (sz > 1024 ? (sz/1024).toFixed(1) + ' KB' : sz + ' B');
+  } catch (e) {}
+
+  const badge = document.getElementById('cfg-drive-badge');
+  const info = document.getElementById('cfg-drive-info');
+  const openBtn = document.getElementById('cfg-open-folder-btn');
+  if (isDemo){
+    badge.innerHTML = '<span class="badge badge-amber">Modo demo</span>';
+    info.textContent = 'Estás explorando sen conectar Google Drive. Conéctao para gardar os teus datos na nube.';
+    openBtn.disabled = true;
+  } else if (cfg){
+    badge.innerHTML = syncState === 'ok' && !isDirty
+      ? '<span class="badge badge-green">Conectado</span>'
+      : syncState === 'error' ? '<span class="badge badge-red">Erro</span>'
+      : '<span class="badge badge-amber">' + (isDirty ? 'Pendente' : 'Listo') + '</span>';
+    info.innerHTML = 'Dispositivo: <strong>' + esc(cfg.device || 'Web') + '</strong> · Copias en Drive: <strong>' + backupCount + '</strong><br>Meses gardados: <strong>' + totalMonthsCount(D) + '</strong>';
+    openBtn.disabled = !folderUrl;
+  }
+}
+
+function openDriveFolder(){
+  if (folderUrl) window.open(folderUrl, '_blank', 'noopener');
+}
+function openDriveConfigModal(){
+  document.getElementById('dc-url').value = cfg?.url || '';
+  document.getElementById('dc-token').value = cfg?.token || randomToken(32);
+  document.getElementById('dc-device').value = cfg?.device || detectDeviceName();
+  document.getElementById('dc-err').classList.add('hidden');
+  openModal('drivecfg-overlay');
+}
+async function saveDriveConfigModal(){
+  const rawUrl = document.getElementById('dc-url').value.trim();
+  const token = document.getElementById('dc-token').value.trim();
+  const device = document.getElementById('dc-device').value.trim() || detectDeviceName();
+  const errEl = document.getElementById('dc-err');
+  errEl.classList.add('hidden');
+  const v = validateGasUrl(rawUrl);
+  if (!v.ok){
+    errEl.textContent = v.error;
+    errEl.classList.remove('hidden'); return;
+  }
+  const url = v.url;
+  document.getElementById('dc-url').value = url;
+  if (token.length < 8){
+    errEl.textContent = 'A clave debe ter polo menos 8 caracteres.';
+    errEl.classList.remove('hidden'); return;
+  }
+  const testCfg = { url, token, device };
+  try {
+    const res = await gasGet({ action: 'ping' }, testCfg);
+    if (!res.ok) throw new Error(res.message || res.error);
+    writeCfg(testCfg);
+    isDemo = false;
+    folderUrl = res.folderUrl || '';
+    backupCount = res.backupCount || 0;
+    closeModal('drivecfg-overlay');
+    toast('Conexión actualizada');
+    await bootWithDrive();
+  } catch (err) {
+    const msg = String(err && err.message || err);
+    const isNet = /NetworkError|Failed to fetch|Load failed/i.test(msg);
+    if (isNet){
+      errEl.innerHTML = '<strong>Erro de rede / CORS:</strong> ' + esc(msg)
+        + '<br><a href="' + esc(buildPingUrl(testCfg)) + '" target="_blank" rel="noopener" style="color:inherit;font-weight:700;text-decoration:underline">Abrir URL de proba nunha pestana nova →</a>';
+    } else {
+      errEl.textContent = 'Erro ao probar: ' + msg;
+    }
+    errEl.classList.remove('hidden');
+  }
+}
+function openScriptModal(){
+  const tok = cfg?.token || document.getElementById('setup-token').value.trim() || randomToken(32);
+  document.getElementById('script-textarea').value = buildGasScript(tok);
+  openModal('script-overlay');
+}
+
+async function loadDriveBackups(){
+  const listEl = document.getElementById('cfg-backups-list');
+  if (isDemo || !cfg){
+    listEl.innerHTML = '<div class="empty" style="padding:10px">Conecta Google Drive para ver as copias.</div>';
+    return;
+  }
+  listEl.innerHTML = '<div class="empty" style="padding:10px">Cargando copias desde Drive…</div>';
+  try {
+    const res = await gasGet({ action: 'backups' });
+    if (!res.ok) throw new Error(res.message || res.error);
+    if (res.folderUrl) folderUrl = res.folderUrl;
+    const list = res.backups || [];
+    backupCount = list.length;
+    if (!list.length){
+      listEl.innerHTML = '<div class="empty" style="padding:10px">Aínda non hai copias diarias. Créanse automaticamente cando modificas datos.</div>';
+      return;
+    }
+    listEl.innerHTML = list.slice(0, 15).map(b => {
+      const kb = b.size > 1024 ? (b.size/1024).toFixed(1) + ' KB' : b.size + ' B';
+      return '<div class="list-item">'
+        + '<div class="list-info"><div class="list-name mono" style="font-size:12px">' + esc(b.name) + '</div>'
+        + '<div class="list-sub">' + esc(relTime(b.updatedAt)) + ' · ' + kb + '</div></div>'
+        + '<button class="btn-xs" type="button" data-bid="' + esc(b.id) + '" data-bname="' + esc(b.name) + '" onclick="confirmRestoreBackup(this.dataset.bid, this.dataset.bname)">Restaurar</button>'
+        + '</div>';
+    }).join('');
+  } catch (err) {
+    listEl.innerHTML = '<div class="empty" style="color:var(--red);padding:10px">Erro: ' + esc(err.message || err) + '</div>';
+  }
+}
+
+function confirmRestoreBackup(backupId, name){
+  showConfirm(
+    'Restaurar copia de Drive?',
+    'Restaurarase <strong>' + esc(name) + '</strong>. Antes de restaurar, o script gardará automaticamente unha copia de seguridade do estado actual.',
+    'Restaurar',
+    async () => {
+      syncState = 'busy'; updateSyncUI();
+      try {
+        const res = await gasPost({ action: 'restore', backupId, device: cfg.device || 'web' });
+        if (!res.ok) throw new Error(res.message || res.error);
+        D = normalizeData(res.data, false);
+        lastSyncedRev = res.rev;
+        lastSyncedAt = res.updatedAt;
+        backupCount = res.backupCount || backupCount;
+        isDirty = false;
+        syncState = 'ok';
+        writeCache();
+        updateSyncUI();
+        renderCurrent();
+        loadDriveBackups();
+        toast('Copia restaurada correctamente');
+      } catch (err) {
+        syncState = 'error';
+        syncErrorMsg = err.message || 'Erro ao restaurar';
+        updateSyncUI();
+        toast('Erro ao restaurar: ' + syncErrorMsg);
+      }
+    }
+  );
+}
+
+function disconnectDrive(ask){
+  const run = () => {
+    writeCfg(null);
+    clearCache();
+    D = null;
+    isDemo = false;
+    isDirty = false;
+    syncState = 'idle';
+    showGate('setup');
+    document.getElementById('setup-token').value = randomToken(32);
+    updateSetupPreview();
+  };
+  if (!ask){ run(); return; }
+  showConfirm(
+    'Desconectar este dispositivo?',
+    'Os teus datos <strong>seguirán seguros en Google Drive</strong>. Só se elimina a configuración e a caché temporal deste navegador.',
+    'Desconectar',
+    run
+  );
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   NUMBER MODAL (Global settings & monthly garage budget)
+   ══════════════════════════════════════════════════════════════════ */
+let nmAction = null;
+function openNumModal(opts){
+  nmAction = opts;
+  document.getElementById('nm-title').textContent = opts.title;
+  document.getElementById('nm-lbl').textContent = opts.label;
+  document.getElementById('nm-input').value = e2s(opts.value);
+  document.getElementById('nm-help').textContent = opts.help || '';
+  document.getElementById('nm-reset-btn').classList.toggle('hidden', !opts.onReset);
+  openModal('num-overlay');
+  setTimeout(() => document.getElementById('nm-input').focus(), 200);
+}
+function submitNumModal(){
+  const v = parseAmt(document.getElementById('nm-input').value);
+  if (isNaN(v) || v <= 0){ toast('Introduce un valor válido (> 0)'); return; }
+  closeModal('num-overlay');
+  if (nmAction && nmAction.onSave) nmAction.onSave(v);
+}
+function resetNumModal(){
+  closeModal('num-overlay');
+  if (nmAction && nmAction.onReset) nmAction.onReset();
+}
+function editGlobalSetting(key){
+  openNumModal({
+    title: key === 'weeklyBudget' ? 'Orzamento semanal' : 'Orzamento Garaxe',
+    label: 'Valor predeterminado (€)',
+    value: D.settings[key],
+    help: 'Aplícase ás semanas ou meses que non teñan un límite personalizado.',
+    onSave: v => {
+      D.settings[key] = v;
+      markDirtyAndSync();
+      toast('Orzamento gardado');
+    }
+  });
+}
+function editMonthGarageBudget(){
+  const m = getMonthView(viewMk);
+  openNumModal({
+    title: 'Límite Garaxe · ' + m.name,
+    label: 'Orzamento só para este mes (€)',
+    value: garBudget(m),
+    help: 'Non afecta a outros meses nin ao valor predeterminado.',
+    onSave: v => {
+      const rm = ensureMonth(viewMk);
+      rm.garaxe.budget = v;
+      markDirtyAndSync();
+      toast('Límite do garaxe actualizado');
+    },
+    onReset: m.garaxe?.budget != null ? () => {
+      if (D.months[viewMk]?.garaxe) delete D.months[viewMk].garaxe.budget;
+      cleanupIfEmpty(viewMk);
+      markDirtyAndSync();
+      toast('Restablecido ao límite xeral');
+    } : null
+  });
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   EXPORT / IMPORT / RESET
+   ══════════════════════════════════════════════════════════════════ */
+function exportData(){
+  if (!D) return;
+  try {
+    const json = JSON.stringify(D, null, 2);
+    const now = todayD();
+    const fname = 'gastos_' + ds(now).replace(/-/g,'') + '.json';
+    downloadText(fname, json);
+    toast('Copia JSON descargada');
+  } catch (e) { toast('Erro ao exportar'); }
+}
+function handleInitImport(ev){ readImportFile(ev, true); }
+function handleSettingsImport(ev){ readImportFile(ev, false); }
+function readImportFile(ev, isInitMode){
+  const file = ev.target.files[0];
+  ev.target.value = '';
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = e => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (!parsed || typeof parsed !== 'object' || !parsed.months || !parsed.settings){
+        throw new Error('Estrutura non válida');
+      }
+      const shifted = countShiftedWeeks(parsed);
+      pendingImport = { raw: parsed, isInitMode, shifted };
+      const months = Object.keys(parsed.months).filter(k => monthHasData(parsed.months[k])).sort();
+      document.getElementById('imp-summary').innerHTML =
+        'Arquivo: <strong>' + esc(file.name) + '</strong><br>'
+        + 'Meses con datos: <strong>' + months.length + '</strong>' + (months.length ? ' (' + esc(months.join(', ')) + ')' : '')
+        + (shifted > 0 ? '<br><span class="amber"><strong>Detectadas ' + plural(shifted, 'semana desprazada', 'semanas desprazadas') + '</strong> polo antigo erro UTC.</span>' : '');
+      document.getElementById('imp-fix-wrap').classList.toggle('hidden', shifted === 0);
+      document.getElementById('imp-fix-dates').checked = shifted > 0;
+      document.getElementById('imp-actions-normal').classList.toggle('hidden', isInitMode);
+      document.getElementById('imp-actions-init').classList.toggle('hidden', !isInitMode);
+      openModal('import-overlay');
+    } catch (err) {
+      toast('Arquivo JSON non válido');
+    }
+  };
+  r.readAsText(file);
+}
+async function confirmImport(mode){
+  if (!pendingImport) return;
+  const fix = document.getElementById('imp-fix-dates').checked;
+  const norm = normalizeData(pendingImport.raw, fix);
+  closeModal('import-overlay');
+
+  if (mode === 'init'){
+    D = norm;
+    lastSyncedRev = 0;
+    isDirty = true;
+    showGate('loading');
+    document.getElementById('gate-loading-sub').textContent = 'Subindo datos a Google Drive…';
+    const ok = await pushToDrive(true, 'import');
+    if (!ok){ showGate('init'); toast('Erro ao subir a Drive'); return; }
+    initViewDates();
+    showGate('app');
+    updateSyncUI();
+    nav('resumo');
+    toast('Datos importados e gardados en Drive!');
+    return;
+  }
+
+  if (mode === 'replace'){
+    D = norm;
+    markDirtyAndSync('import');
+    toast('Datos substituídos e subidos a Drive');
+  } else {
+    for (const k of Object.keys(norm.months)){
+      if (!D.months[k] || !monthHasData(D.months[k])){
+        D.months[k] = norm.months[k];
+      }
+    }
+    markDirtyAndSync('import');
+    toast('Datos combinados e subidos a Drive');
+  }
+  pendingImport = null;
+}
+
+function confirmResetAll(){
+  showConfirm(
+    'Borrar todos os datos?',
+    'Baleiraranse todos os meses en Drive. <strong>Antes de borrar</strong>, o script gardará automaticamente unha copia de seguridade en <code>GastosPersoais/Backups</code>.',
+    'Borrar todo',
+    () => {
+      D = blankData(D.settings.weeklyBudget, D.settings.garageBudget);
+      markDirtyAndSync('reset');
+      toast('Datos baleirados (copia previa gardada en Drive)');
+    }
+  );
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   MODALS, CONFIRM, TOAST, CLIPBOARD, DOWNLOAD
+   ══════════════════════════════════════════════════════════════════ */
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+
+let confirmCb = null;
+function showConfirm(title, msgHtml, okLabel, cb){
+  confirmCb = cb;
+  document.getElementById('cf-title').textContent = title;
+  document.getElementById('cf-msg').innerHTML = msgHtml;
+  document.getElementById('cf-ok-btn').textContent = okLabel || 'Confirmar';
+  openModal('confirm-overlay');
+}
+function closeConfirm(accepted){
+  closeModal('confirm-overlay');
+  const cb = confirmCb;
+  confirmCb = null;
+  if (accepted && cb) cb();
+}
+
+function toast(msg, onUndo){
+  const wrap = document.getElementById('toast-wrap');
+  const el = document.createElement('div');
+  el.className = 'toast';
+  const span = document.createElement('span');
+  span.textContent = msg;
+  el.appendChild(span);
+  let timeoutId = null;
+  if (onUndo){
+    const btn = document.createElement('button');
+    btn.className = 'toast-undo';
+    btn.type = 'button';
+    btn.textContent = 'Desfacer';
+    btn.onclick = () => {
+      clearTimeout(timeoutId);
+      el.remove();
+      onUndo();
+    };
+    el.appendChild(btn);
+  }
+  wrap.appendChild(el);
+  timeoutId = setTimeout(() => el.remove(), onUndo ? 5500 : 2800);
+}
+
+function copyText(text, okMsg){
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(() => toast(okMsg || 'Copiado')).catch(() => fallbackCopy(text, okMsg));
+  } else fallbackCopy(text, okMsg);
+}
+function fallbackCopy(text, okMsg){
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); toast(okMsg || 'Copiado'); } catch (e) { toast('Non se puido copiar'); }
+  ta.remove();
+}
+function downloadText(filename, content){
+  const mime = filename.endsWith('.json') ? 'application/json;charset=utf-8' : 'text/plain;charset=utf-8';
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  // Delayed revoke fixes dropped downloads on mobile Safari/Chrome
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   BOOT & GLOBAL EVENTS
+   ══════════════════════════════════════════════════════════════════ */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape'){
+    ['entry-overlay','num-overlay','import-overlay','drivecfg-overlay','script-overlay','confirm-overlay'].forEach(closeModal);
+  }
+});
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('setup-token').addEventListener('input', updateSetupPreview);
+  document.getElementById('em-amount').addEventListener('keydown', e => { if (e.key === 'Enter') submitEntryModal(); });
+  document.getElementById('em-note').addEventListener('keydown', e => { if (e.key === 'Enter') submitEntryModal(); });
+  document.getElementById('nm-input').addEventListener('keydown', e => { if (e.key === 'Enter') submitNumModal(); });
+  document.getElementById('m-aforro-input').addEventListener('keydown', e => { if (e.key === 'Enter') saveAforro(); });
+
+  window.addEventListener('online', () => {
+    if (!isDemo && cfg && isDirty) pushToDrive(false);
+    else if (!isDemo && cfg) pullFromDrive(true);
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && !isDemo && cfg && D){
+      if (isDirty) pushToDrive(false);
+      else pullFromDrive(true);
+    }
+  });
+
+  cfg = readCfg();
+  if (!cfg){
+    regenSetupToken();
+    showGate('setup');
+  } else {
+    bootWithDrive();
+  }
+});
+</script>
+</body>
+</html>
